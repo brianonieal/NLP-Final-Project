@@ -94,8 +94,19 @@ checkpoints that already have a result file.
 ### Running on a rented GPU
 
 `scripts/run_plan.sh` runs one piece of the plan at a time on any single-GPU
-Linux machine: `timing`, `sdpo`, `sdpo_kl`, `sdpo_gram <weight>`, and `report`.
-Every piece can be rerun after an interruption.
+Linux machine: `prepare`, `timing`, `base`, `sdpo`, `sdpo_kl`,
+`sdpo_gram <weight>`, and `report`. Every piece can be rerun after an
+interruption.
+
+Set `SEED` to repeat a run with a different seed. Any seed other than 0 adds
+`_s<SEED>` to the run folder name, so earlier runs are kept:
+
+```bash
+SEED=1 bash scripts/run_plan.sh sdpo      # writes runs/sdpo_s1
+```
+
+New runs reuse the probes saved in `results/probes.json`, so their Gram
+distance is comparable with the runs in `results/`.
 
 ## How the pieces connect
 
