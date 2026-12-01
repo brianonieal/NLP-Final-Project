@@ -42,11 +42,12 @@ model.enable_thinking=${THINKING}"
 ensure_probes() {
     # Reuse the saved probes so every run is measured on the same text. The
     # copy goes to a temporary name first, so jobs started together never
-    # read a half-written file.
+    # read a half-written file. When two jobs race, the loser's "mv -n" is
+    # refused, which newer coreutils report as a failure, so that is allowed.
     mkdir -p "${RUNS}"
     if [ ! -f "${RUNS}/probes.json" ] && [ -f results/probes.json ]; then
         cp results/probes.json "${RUNS}/probes.json.tmp.$$"
-        mv -n "${RUNS}/probes.json.tmp.$$" "${RUNS}/probes.json"
+        mv -n "${RUNS}/probes.json.tmp.$$" "${RUNS}/probes.json" 2>/dev/null || true
         rm -f "${RUNS}/probes.json.tmp.$$"
     fi
 }
