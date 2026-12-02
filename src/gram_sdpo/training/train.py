@@ -3,7 +3,7 @@
 
 Each step samples questions, lets the student attempt each one several times,
 checks the answers, and trains on every attempt whose group has a correct
-rollout. Run it with ``python -m gram_sdpo.train --config configs/<file>.yaml``.
+rollout. Run it with ``python -m gram_sdpo.training.train --config configs/<file>.yaml``.
 """
 
 from __future__ import annotations
@@ -20,18 +20,18 @@ import torch
 import yaml
 
 from gram_sdpo.config import Config, load_config
-from gram_sdpo.data import (
+from gram_sdpo.data.data import (
     Problem,
     load_problems,
     render_prompt,
     split_train_heldout,
     student_messages,
 )
-from gram_sdpo.logging_utils import configure_logging, get_logger
-from gram_sdpo.modeling import load_adapter_weights, load_student, release_gpu_cache
-from gram_sdpo.rollout import sample_responses
-from gram_sdpo.scoring import epistemic_token_count, is_correct
-from gram_sdpo.sdpo import choose_solution, example_losses
+from gram_sdpo.modeling.modeling import load_adapter_weights, load_student, release_gpu_cache
+from gram_sdpo.modeling.rollout import sample_responses
+from gram_sdpo.objectives.sdpo import choose_solution, example_losses
+from gram_sdpo.scoring.scoring import epistemic_token_count, is_correct
+from gram_sdpo.utils.logging_utils import configure_logging, get_logger
 
 logger = get_logger(__name__)
 

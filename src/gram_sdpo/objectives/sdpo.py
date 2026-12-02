@@ -18,12 +18,12 @@ from typing import Any
 import torch
 
 from gram_sdpo.config import Config
-from gram_sdpo.data import render_prompt, student_messages, teacher_messages
-from gram_sdpo.logging_utils import get_logger
-from gram_sdpo.losses import gram_loss, sample_token_indices, token_divergence
-from gram_sdpo.modeling import base_model
-from gram_sdpo.rollout import Rollout
-from gram_sdpo.scoring import strip_thinking
+from gram_sdpo.data.data import render_prompt, student_messages, teacher_messages
+from gram_sdpo.modeling.modeling import base_model
+from gram_sdpo.modeling.rollout import Rollout
+from gram_sdpo.objectives.losses import gram_loss, sample_token_indices, token_divergence
+from gram_sdpo.scoring.scoring import strip_thinking
+from gram_sdpo.utils.logging_utils import get_logger
 
 logger = get_logger(__name__)
 

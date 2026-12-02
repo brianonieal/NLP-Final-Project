@@ -6,7 +6,7 @@ import logging
 
 import pytest
 
-from gram_sdpo.logging_utils import PACKAGE_LOGGER_NAME, configure_logging, get_logger
+from gram_sdpo.utils.logging_utils import PACKAGE_LOGGER_NAME, configure_logging, get_logger
 
 
 @pytest.fixture(autouse=True)

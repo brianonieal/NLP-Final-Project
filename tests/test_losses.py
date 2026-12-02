@@ -4,7 +4,12 @@
 import pytest
 import torch
 
-from gram_sdpo.losses import gram_loss, gram_matrix, sample_token_indices, token_divergence
+from gram_sdpo.objectives.losses import (
+    gram_loss,
+    gram_matrix,
+    sample_token_indices,
+    token_divergence,
+)
 
 
 @pytest.fixture

@@ -56,8 +56,8 @@ train_and_eval() {
     # $1 config, $2 run name, $3 checkpoints to evaluate, $4 extra overrides
     ensure_probes
     local settings="--override ${SHARED} train.output_dir=${RUNS}/$2${SUFFIX} ${4:-}"
-    python -m gram_sdpo.train --config "$1" --resume ${settings}
-    python -m gram_sdpo.evaluate --config "$1" --checkpoints $3 ${settings}
+    python -m gram_sdpo.training.train --config "$1" --resume ${settings}
+    python -m gram_sdpo.evaluation.evaluate --config "$1" --checkpoints $3 ${settings}
 }
 
 case "${1:-}" in
@@ -69,17 +69,17 @@ case "${1:-}" in
     base)
         # The base model for this seed, saved in the sdpo run folder.
         ensure_probes
-        python -m gram_sdpo.evaluate --config configs/sdpo.yaml --checkpoints base \
+        python -m gram_sdpo.evaluation.evaluate --config configs/sdpo.yaml --checkpoints base \
             --override ${SHARED} "train.output_dir=${RUNS}/sdpo${SUFFIX}"
         ;;
     timing)
         for mode in true false; do
             name="timing_thinking_$([ "${mode}" = true ] && echo on || echo off)"
-            python -m gram_sdpo.train --config configs/colab_timing.yaml --override \
+            python -m gram_sdpo.training.train --config configs/colab_timing.yaml --override \
                 "rollout.batch_size=${ROLLOUT_BATCH:-8}" "model.enable_thinking=${mode}" \
                 "train.output_dir=${RUNS}/${name}"
         done
-        python -m gram_sdpo.timing --runs "${RUNS}" --plan configs/sdpo.yaml
+        python -m gram_sdpo.analysis.timing --runs "${RUNS}" --plan configs/sdpo.yaml
         ;;
     sdpo)
         # Checkpoints are saved every 5 steps so a dropped run loses little.
@@ -95,7 +95,7 @@ case "${1:-}" in
         train_and_eval configs/sdpo_gram.yaml "sdpo_gram_w${weight}" final "loss.gram_weight=${weight}"
         ;;
     report)
-        python -m gram_sdpo.report --runs "${RUNS}"
+        python -m gram_sdpo.analysis.report --runs "${RUNS}"
         cat "${RUNS}/results.md"
         ;;
     *)
