@@ -1,7 +1,7 @@
 # GenAI disclosure: Claude (Anthropic) generated this file. Brian Onieal reviewed it.
 """Summarize timing-test runs and project how long a full plan would take.
 
-Run it with ``python -m gram_sdpo.timing --runs runs --plan configs/sdpo.yaml``
+Run it with ``python -m gram_sdpo.analysis.timing --runs runs --plan configs/sdpo.yaml``
 after one or more one-step timing runs. It reads the last line of each
 ``timing_*/train_log.jsonl`` and scales it to the plan's settings.
 """
@@ -16,7 +16,7 @@ from typing import Any
 import yaml
 
 from gram_sdpo.config import Config, load_config
-from gram_sdpo.logging_utils import configure_logging, get_logger
+from gram_sdpo.utils.logging_utils import configure_logging, get_logger
 
 logger = get_logger(__name__)
 

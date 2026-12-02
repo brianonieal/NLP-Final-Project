@@ -85,7 +85,7 @@ cd NLP-Final-Project
 pip install -e .
 
 # Build the shared probe file once.
-python -m gram_sdpo.evaluate --config configs/sdpo.yaml --checkpoints base \
+python -m gram_sdpo.evaluation.evaluate --config configs/sdpo.yaml --checkpoints base \
     --override model.enable_thinking=false eval.batch_size=2 \
     eval.samples_per_problem=1 eval.max_problems=1 \
     train.output_dir=runs/probe_build eval.probe_file=runs/probes.json
@@ -94,7 +94,7 @@ python -m gram_sdpo.evaluate --config configs/sdpo.yaml --checkpoints base \
 CUDA_VISIBLE_DEVICES=0 SDPO_CHECKPOINTS="final" bash scripts/run_plan.sh sdpo
 CUDA_VISIBLE_DEVICES=1 bash scripts/run_plan.sh sdpo_kl
 CUDA_VISIBLE_DEVICES=2 bash scripts/run_plan.sh sdpo_gram 1.0
-CUDA_VISIBLE_DEVICES=3 python -m gram_sdpo.evaluate --config configs/sdpo.yaml \
+CUDA_VISIBLE_DEVICES=3 python -m gram_sdpo.evaluation.evaluate --config configs/sdpo.yaml \
     --checkpoints base --override rollout.batch_size=8 eval.batch_size=2 \
     train.save_every=5 eval.probe_file=runs/probes.json \
     model.enable_thinking=false train.output_dir=runs/sdpo

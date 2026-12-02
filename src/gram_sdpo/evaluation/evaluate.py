@@ -1,7 +1,7 @@
 # GenAI disclosure: Claude (Anthropic) generated this file. Brian Onieal reviewed it.
 """Evaluation: Acc@k, response length, uncertainty words, and Gram distance.
 
-Run it with ``python -m gram_sdpo.evaluate --config configs/<file>.yaml``.
+Run it with ``python -m gram_sdpo.evaluation.evaluate --config configs/<file>.yaml``.
 Each checkpoint gets one JSON file under ``<run folder>/eval``.
 """
 
@@ -15,19 +15,19 @@ from typing import Any
 import torch
 
 from gram_sdpo.config import Config, load_config
-from gram_sdpo.data import (
+from gram_sdpo.data.data import (
     Problem,
     load_problems,
     render_prompt,
     split_train_heldout,
     student_messages,
 )
-from gram_sdpo.logging_utils import configure_logging, get_logger
-from gram_sdpo.modeling import base_model, load_adapter_weights, load_student
-from gram_sdpo.rollout import sample_responses
-from gram_sdpo.scoring import epistemic_token_count, is_correct
-from gram_sdpo.sdpo import gram_distance
-from gram_sdpo.train import ScoreFn, _mean
+from gram_sdpo.modeling.modeling import base_model, load_adapter_weights, load_student
+from gram_sdpo.modeling.rollout import sample_responses
+from gram_sdpo.objectives.sdpo import gram_distance
+from gram_sdpo.scoring.scoring import epistemic_token_count, is_correct
+from gram_sdpo.training.train import ScoreFn, _mean
+from gram_sdpo.utils.logging_utils import configure_logging, get_logger
 
 logger = get_logger(__name__)
 

@@ -7,15 +7,24 @@ import random
 import pytest
 import torch
 
-from gram_sdpo import train as train_module
-from gram_sdpo.data import toy_problems
-from gram_sdpo.evaluate import checkpoint_folders, evaluate_checkpoint, load_or_build_probes
-from gram_sdpo.modeling import base_model, load_adapter_weights, resolve_dtype
-from gram_sdpo.report import collect_rows, to_markdown, write_report
-from gram_sdpo.rollout import Rollout, sample_responses, trim_at_end_token
-from gram_sdpo.sdpo import choose_solution, example_losses, forward_response, gram_distance
-from gram_sdpo.timing import format_summary, project_hours, read_timing_run
-from gram_sdpo.train import latest_checkpoint, train
+from gram_sdpo.analysis.report import collect_rows, to_markdown, write_report
+from gram_sdpo.analysis.timing import format_summary, project_hours, read_timing_run
+from gram_sdpo.data.data import toy_problems
+from gram_sdpo.evaluation.evaluate import (
+    checkpoint_folders,
+    evaluate_checkpoint,
+    load_or_build_probes,
+)
+from gram_sdpo.modeling.modeling import base_model, load_adapter_weights, resolve_dtype
+from gram_sdpo.modeling.rollout import Rollout, sample_responses, trim_at_end_token
+from gram_sdpo.objectives.sdpo import (
+    choose_solution,
+    example_losses,
+    forward_response,
+    gram_distance,
+)
+from gram_sdpo.training import train as train_module
+from gram_sdpo.training.train import latest_checkpoint, train
 
 
 def always_correct(response: str, truth: str) -> bool:

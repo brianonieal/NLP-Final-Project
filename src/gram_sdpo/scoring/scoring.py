@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import re
 
-from gram_sdpo.logging_utils import get_logger
+from gram_sdpo.utils.logging_utils import get_logger
 
 logger = get_logger(__name__)
 

@@ -4,7 +4,7 @@
 import pytest
 
 from gram_sdpo.config import Config, apply_overrides, load_config
-from gram_sdpo.data import (
+from gram_sdpo.data.data import (
     ANSWER_INSTRUCTION,
     DAPO_PREFIX,
     DAPO_SUFFIX,

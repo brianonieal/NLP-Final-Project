@@ -10,7 +10,7 @@ from tokenizers import Regex, Tokenizer, decoders, models, pre_tokenizers
 from transformers import GPT2Config, GPT2LMHeadModel, PreTrainedTokenizerFast
 
 from gram_sdpo.config import Config
-from gram_sdpo.modeling import attach_lora, prepare_tokenizer
+from gram_sdpo.modeling.modeling import attach_lora, prepare_tokenizer
 
 CHARACTERS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 +-=?.,:{}\\\n"
 

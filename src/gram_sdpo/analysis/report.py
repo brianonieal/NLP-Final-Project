@@ -1,7 +1,7 @@
 # GenAI disclosure: Claude (Anthropic) generated this file. Brian Onieal reviewed it.
 """Collect evaluation files from every run into one table.
 
-Run it with ``python -m gram_sdpo.report --runs runs``. It writes
+Run it with ``python -m gram_sdpo.analysis.report --runs runs``. It writes
 ``results.csv`` and ``results.md`` into the runs folder.
 """
 
@@ -13,7 +13,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from gram_sdpo.logging_utils import configure_logging, get_logger
+from gram_sdpo.utils.logging_utils import configure_logging, get_logger
 
 logger = get_logger(__name__)
 

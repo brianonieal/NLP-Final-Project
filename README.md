@@ -40,13 +40,13 @@ Each experiment is one YAML file in `configs/`. A run has three steps.
 
 ```bash
 # 1. Train. Writes runs/<name>/ with a log and adapter checkpoints.
-python -m gram_sdpo.train --config configs/sdpo.yaml
+python -m gram_sdpo.training.train --config configs/sdpo.yaml
 
 # 2. Evaluate. "base" scores the untrained model, "all" scores every checkpoint.
-python -m gram_sdpo.evaluate --config configs/sdpo.yaml --checkpoints base all
+python -m gram_sdpo.evaluation.evaluate --config configs/sdpo.yaml --checkpoints base all
 
 # 3. Collect every run into runs/results.csv and runs/results.md.
-python -m gram_sdpo.report --runs runs
+python -m gram_sdpo.analysis.report --runs runs
 ```
 
 The configs map to the proposal's experiments:
@@ -62,15 +62,15 @@ Change any setting from the command line with `--override`:
 
 ```bash
 # Sweep the Gram weight.
-python -m gram_sdpo.train --config configs/sdpo_gram.yaml \
+python -m gram_sdpo.training.train --config configs/sdpo_gram.yaml \
     --override loss.gram_weight=0.1 train.output_dir=runs/sdpo_gram_w0.1
 
 # Experiment 3: anchor to the self-teacher instead of the base model.
-python -m gram_sdpo.train --config configs/sdpo_gram.yaml \
+python -m gram_sdpo.training.train --config configs/sdpo_gram.yaml \
     --override loss.gram_target=teacher train.output_dir=runs/sdpo_gram_teacher
 
 # Experiment 4: anchor a middle layer and the final layer.
-python -m gram_sdpo.train --config configs/sdpo_gram.yaml \
+python -m gram_sdpo.training.train --config configs/sdpo_gram.yaml \
     --override "loss.gram_layers=[14, -1]" train.output_dir=runs/sdpo_gram_layers
 ```
 
@@ -78,7 +78,7 @@ The same pieces are available from Python:
 
 ```python
 from gram_sdpo import load_config
-from gram_sdpo.train import train
+from gram_sdpo.training.train import train
 
 config = load_config("configs/smoke.yaml", ["train.steps=1"])
 run_folder = train(config)
@@ -99,18 +99,22 @@ Every piece can be rerun after an interruption.
 
 ## How the pieces connect
 
+Paths are under `src/gram_sdpo/`. Each subpackage has a `CLAUDE.md`.
+
 | Module | Job |
 | --- | --- |
 | `config.py` | Loads a YAML file into typed settings |
-| `data.py` | Downloads the datasets and builds the student and self-teacher prompts |
-| `modeling.py` | Loads the model, attaches LoRA adapters, and turns them off to get the base model |
-| `rollout.py` | Samples responses in batches |
-| `scoring.py` | Checks boxed answers and counts uncertainty words |
-| `losses.py` | SDPO divergence, Gram loss, token sampling |
-| `sdpo.py` | Combines the three forward passes into the loss for one example |
-| `train.py` | The training loop |
-| `evaluate.py` | Acc@k, response length, uncertainty words, Gram distance |
-| `report.py` | Collects results into one table |
+| `data/data.py` | Downloads the datasets and builds the student and self-teacher prompts |
+| `modeling/modeling.py` | Loads the model, attaches LoRA adapters, and turns them off to get the base model |
+| `modeling/rollout.py` | Samples responses in batches |
+| `scoring/scoring.py` | Checks boxed answers and counts uncertainty words |
+| `objectives/losses.py` | SDPO divergence, Gram loss, token sampling |
+| `objectives/sdpo.py` | Combines the three forward passes into the loss for one example |
+| `training/train.py` | The training loop |
+| `evaluation/evaluate.py` | Acc@k, response length, uncertainty words, Gram distance |
+| `analysis/report.py` | Collects results into one table |
+| `analysis/timing.py` | Projects run time from a one-step timing run |
+| `utils/logging_utils.py` | Logging setup shared by every module |
 
 TODO (team): diagram showing how the pieces of the package connect
 (draw.io or similar), saved to `docs/architecture.png` and embedded here.

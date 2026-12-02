@@ -2,7 +2,7 @@
 # initial repo skeleton.
 
 # Data and model artifacts never go in the repo.
-data/
+/data/
 checkpoints/
 outputs/
 runs/

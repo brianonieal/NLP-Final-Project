@@ -3,7 +3,7 @@
 
 import pytest
 
-from gram_sdpo.scoring import (
+from gram_sdpo.scoring.scoring import (
     EPISTEMIC_MARKERS,
     answers_match,
     epistemic_token_count,
