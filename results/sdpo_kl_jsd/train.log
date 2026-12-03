@@ -1,0 +1,125 @@
+2026-12-02 10:35:23 | INFO     | gram_sdpo.modeling | Loading Qwen/Qwen3-1.7B on cuda as torch.bfloat16
+2026-12-02 10:35:26 | INFO     | gram_sdpo.modeling | Trainable parameters: 6422528 of 1726997504 (0.372%)
+2026-12-02 10:35:27 | INFO     | gram_sdpo.data | Loading dapo-math-17k from BytedTsinghua-SIA/DAPO-Math-17k
+2026-12-02 10:35:32 | INFO     | gram_sdpo.data | Loaded 17255 distinct problems from dapo-math-17k
+2026-12-02 10:35:32 | INFO     | gram_sdpo.__main__ | Training on 17055 questions for 100 steps
+2026-12-02 10:42:43 | INFO     | gram_sdpo.__main__ | step 1 | acc 0.312 | tokens 1603 | trained 44 | loss 0.0285
+2026-12-02 10:51:27 | INFO     | gram_sdpo.__main__ | step 2 | acc 0.297 | tokens 1908 | trained 32 | loss 0.0241
+2026-12-02 10:59:41 | INFO     | gram_sdpo.__main__ | step 3 | acc 0.250 | tokens 1982 | trained 32 | loss 0.0286
+2026-12-02 11:08:19 | INFO     | gram_sdpo.__main__ | step 4 | acc 0.391 | tokens 1649 | trained 40 | loss 0.0361
+2026-12-02 11:16:38 | INFO     | gram_sdpo.__main__ | step 5 | acc 0.266 | tokens 1685 | trained 32 | loss 0.0297
+2026-12-02 11:16:38 | INFO     | gram_sdpo.__main__ | Saved adapter and trainer state to runs/sdpo_kl_jsd/checkpoints/step-00005
+2026-12-02 11:25:16 | INFO     | gram_sdpo.__main__ | step 6 | acc 0.375 | tokens 1624 | trained 36 | loss 0.0337
+2026-12-02 11:32:14 | INFO     | gram_sdpo.__main__ | step 7 | acc 0.266 | tokens 1365 | trained 44 | loss 0.0328
+2026-12-02 11:39:45 | INFO     | gram_sdpo.__main__ | step 8 | acc 0.281 | tokens 1495 | trained 36 | loss 0.0213
+2026-12-02 11:45:50 | INFO     | gram_sdpo.__main__ | step 9 | acc 0.453 | tokens 1114 | trained 40 | loss 0.0314
+2026-12-02 11:51:01 | INFO     | gram_sdpo.__main__ | step 10 | acc 0.438 | tokens 1058 | trained 44 | loss 0.0261
+2026-12-02 11:51:01 | INFO     | gram_sdpo.__main__ | Saved adapter and trainer state to runs/sdpo_kl_jsd/checkpoints/step-00010
+2026-12-02 11:55:04 | INFO     | gram_sdpo.__main__ | step 11 | acc 0.312 | tokens 1003 | trained 28 | loss 0.0250
+2026-12-02 11:59:37 | INFO     | gram_sdpo.__main__ | step 12 | acc 0.109 | tokens 1069 | trained 24 | loss 0.0242
+2026-12-02 12:04:41 | INFO     | gram_sdpo.__main__ | step 13 | acc 0.141 | tokens 1070 | trained 20 | loss 0.0365
+2026-12-02 12:10:39 | INFO     | gram_sdpo.__main__ | step 14 | acc 0.203 | tokens 1275 | trained 20 | loss 0.0341
+2026-12-02 12:16:00 | INFO     | gram_sdpo.__main__ | step 15 | acc 0.297 | tokens 1114 | trained 32 | loss 0.0291
+2026-12-02 12:16:01 | INFO     | gram_sdpo.__main__ | Saved adapter and trainer state to runs/sdpo_kl_jsd/checkpoints/step-00015
+2026-12-02 12:22:16 | INFO     | gram_sdpo.__main__ | step 16 | acc 0.109 | tokens 1308 | trained 12 | loss 0.0282
+2026-12-02 12:28:08 | INFO     | gram_sdpo.__main__ | step 17 | acc 0.250 | tokens 1409 | trained 32 | loss 0.0242
+2026-12-02 12:33:27 | INFO     | gram_sdpo.__main__ | step 18 | acc 0.172 | tokens 1126 | trained 20 | loss 0.0235
+2026-12-02 12:38:36 | INFO     | gram_sdpo.__main__ | step 19 | acc 0.172 | tokens 1280 | trained 16 | loss 0.0397
+2026-12-02 12:44:32 | INFO     | gram_sdpo.__main__ | step 20 | acc 0.359 | tokens 1228 | trained 40 | loss 0.0335
+2026-12-02 12:44:32 | INFO     | gram_sdpo.__main__ | Saved adapter and trainer state to runs/sdpo_kl_jsd/checkpoints/step-00020
+2026-12-02 12:51:36 | INFO     | gram_sdpo.__main__ | step 21 | acc 0.266 | tokens 1397 | trained 28 | loss 0.0325
+2026-12-02 12:57:11 | INFO     | gram_sdpo.__main__ | step 22 | acc 0.188 | tokens 1234 | trained 24 | loss 0.0365
+2026-12-02 13:04:00 | INFO     | gram_sdpo.__main__ | step 23 | acc 0.281 | tokens 1392 | trained 36 | loss 0.0227
+2026-12-02 13:09:51 | INFO     | gram_sdpo.__main__ | step 24 | acc 0.328 | tokens 1312 | trained 36 | loss 0.0218
+2026-12-02 13:17:11 | INFO     | gram_sdpo.__main__ | step 25 | acc 0.109 | tokens 1733 | trained 16 | loss 0.0182
+2026-12-02 13:17:11 | INFO     | gram_sdpo.__main__ | Saved adapter and trainer state to runs/sdpo_kl_jsd/checkpoints/step-00025
+2026-12-02 13:25:19 | INFO     | gram_sdpo.__main__ | step 26 | acc 0.359 | tokens 1379 | trained 32 | loss 0.0290
+2026-12-02 13:31:50 | INFO     | gram_sdpo.__main__ | step 27 | acc 0.344 | tokens 1464 | trained 36 | loss 0.0252
+2026-12-02 13:37:32 | INFO     | gram_sdpo.__main__ | step 28 | acc 0.312 | tokens 1138 | trained 32 | loss 0.0281
+2026-12-02 13:44:16 | INFO     | gram_sdpo.__main__ | step 29 | acc 0.234 | tokens 1388 | trained 28 | loss 0.0444
+2026-12-02 13:50:22 | INFO     | gram_sdpo.__main__ | step 30 | acc 0.312 | tokens 1247 | trained 40 | loss 0.0246
+2026-12-02 13:50:22 | INFO     | gram_sdpo.__main__ | Saved adapter and trainer state to runs/sdpo_kl_jsd/checkpoints/step-00030
+2026-12-02 13:58:11 | INFO     | gram_sdpo.__main__ | step 31 | acc 0.312 | tokens 1543 | trained 36 | loss 0.0332
+2026-12-02 14:04:10 | INFO     | gram_sdpo.__main__ | step 32 | acc 0.266 | tokens 1362 | trained 24 | loss 0.0364
+2026-12-02 14:10:10 | INFO     | gram_sdpo.__main__ | step 33 | acc 0.359 | tokens 946 | trained 40 | loss 0.0266
+2026-12-02 14:18:10 | INFO     | gram_sdpo.__main__ | step 34 | acc 0.172 | tokens 1393 | trained 20 | loss 0.0250
+2026-12-02 14:23:26 | INFO     | gram_sdpo.__main__ | step 35 | acc 0.203 | tokens 1298 | trained 32 | loss 0.0255
+2026-12-02 14:23:26 | INFO     | gram_sdpo.__main__ | Saved adapter and trainer state to runs/sdpo_kl_jsd/checkpoints/step-00035
+2026-12-02 14:29:30 | INFO     | gram_sdpo.__main__ | step 36 | acc 0.312 | tokens 1236 | trained 48 | loss 0.0236
+2026-12-02 14:36:47 | INFO     | gram_sdpo.__main__ | step 37 | acc 0.281 | tokens 1336 | trained 36 | loss 0.0263
+2026-12-02 14:42:39 | INFO     | gram_sdpo.__main__ | step 38 | acc 0.172 | tokens 1241 | trained 24 | loss 0.0270
+2026-12-02 14:48:21 | INFO     | gram_sdpo.__main__ | step 39 | acc 0.188 | tokens 1208 | trained 24 | loss 0.0272
+2026-12-02 14:53:39 | INFO     | gram_sdpo.__main__ | step 40 | acc 0.047 | tokens 1292 | trained 12 | loss 0.0257
+2026-12-02 14:53:39 | INFO     | gram_sdpo.__main__ | Saved adapter and trainer state to runs/sdpo_kl_jsd/checkpoints/step-00040
+2026-12-02 15:01:05 | INFO     | gram_sdpo.__main__ | step 41 | acc 0.219 | tokens 1462 | trained 20 | loss 0.0356
+2026-12-02 15:06:27 | INFO     | gram_sdpo.__main__ | step 42 | acc 0.312 | tokens 1203 | trained 32 | loss 0.0297
+2026-12-02 15:13:56 | INFO     | gram_sdpo.__main__ | step 43 | acc 0.281 | tokens 1299 | trained 28 | loss 0.0239
+2026-12-02 15:21:56 | INFO     | gram_sdpo.__main__ | step 44 | acc 0.406 | tokens 1261 | trained 40 | loss 0.0311
+2026-12-02 15:26:01 | INFO     | gram_sdpo.__main__ | step 45 | acc 0.359 | tokens 1032 | trained 36 | loss 0.0267
+2026-12-02 15:26:01 | INFO     | gram_sdpo.__main__ | Saved adapter and trainer state to runs/sdpo_kl_jsd/checkpoints/step-00045
+2026-12-02 15:32:17 | INFO     | gram_sdpo.__main__ | step 46 | acc 0.312 | tokens 1104 | trained 36 | loss 0.0266
+2026-12-02 15:39:41 | INFO     | gram_sdpo.__main__ | step 47 | acc 0.188 | tokens 1527 | trained 20 | loss 0.0236
+2026-12-02 15:46:51 | INFO     | gram_sdpo.__main__ | step 48 | acc 0.125 | tokens 1589 | trained 20 | loss 0.0186
+2026-12-02 15:52:22 | INFO     | gram_sdpo.__main__ | step 49 | acc 0.156 | tokens 1454 | trained 20 | loss 0.0322
+2026-12-02 15:58:33 | INFO     | gram_sdpo.__main__ | step 50 | acc 0.172 | tokens 1251 | trained 24 | loss 0.0214
+2026-12-02 15:58:33 | INFO     | gram_sdpo.__main__ | Saved adapter and trainer state to runs/sdpo_kl_jsd/checkpoints/step-00050
+2026-12-02 16:04:53 | INFO     | gram_sdpo.__main__ | step 51 | acc 0.281 | tokens 1146 | trained 24 | loss 0.0290
+2026-12-02 16:12:41 | INFO     | gram_sdpo.__main__ | step 52 | acc 0.188 | tokens 1367 | trained 24 | loss 0.0244
+2026-12-02 16:20:14 | INFO     | gram_sdpo.__main__ | step 53 | acc 0.344 | tokens 1235 | trained 44 | loss 0.0303
+2026-12-02 16:27:59 | INFO     | gram_sdpo.__main__ | step 54 | acc 0.359 | tokens 1342 | trained 36 | loss 0.0244
+2026-12-02 16:35:05 | INFO     | gram_sdpo.__main__ | step 55 | acc 0.297 | tokens 1289 | trained 28 | loss 0.0276
+2026-12-02 16:35:06 | INFO     | gram_sdpo.__main__ | Saved adapter and trainer state to runs/sdpo_kl_jsd/checkpoints/step-00055
+2026-12-02 16:43:39 | INFO     | gram_sdpo.__main__ | step 56 | acc 0.156 | tokens 1422 | trained 16 | loss 0.0247
+2026-12-02 16:51:54 | INFO     | gram_sdpo.__main__ | step 57 | acc 0.234 | tokens 1567 | trained 28 | loss 0.0190
+2026-12-02 16:58:24 | INFO     | gram_sdpo.__main__ | step 58 | acc 0.266 | tokens 1353 | trained 32 | loss 0.0280
+2026-12-02 17:04:21 | INFO     | gram_sdpo.__main__ | step 59 | acc 0.188 | tokens 1210 | trained 36 | loss 0.0256
+2026-12-02 17:11:19 | INFO     | gram_sdpo.__main__ | step 60 | acc 0.172 | tokens 1336 | trained 20 | loss 0.0268
+2026-12-02 17:11:19 | INFO     | gram_sdpo.__main__ | Saved adapter and trainer state to runs/sdpo_kl_jsd/checkpoints/step-00060
+2026-12-02 17:16:38 | INFO     | gram_sdpo.__main__ | step 61 | acc 0.172 | tokens 1327 | trained 24 | loss 0.0253
+2026-12-02 17:22:23 | INFO     | gram_sdpo.__main__ | step 62 | acc 0.312 | tokens 1226 | trained 32 | loss 0.0273
+2026-12-02 17:28:26 | INFO     | gram_sdpo.__main__ | step 63 | acc 0.234 | tokens 1337 | trained 28 | loss 0.0238
+2026-12-02 17:33:50 | INFO     | gram_sdpo.__main__ | step 64 | acc 0.344 | tokens 1218 | trained 28 | loss 0.0242
+2026-12-02 17:41:48 | INFO     | gram_sdpo.__main__ | step 65 | acc 0.344 | tokens 1488 | trained 36 | loss 0.0277
+2026-12-02 17:41:49 | INFO     | gram_sdpo.__main__ | Saved adapter and trainer state to runs/sdpo_kl_jsd/checkpoints/step-00065
+2026-12-02 17:49:04 | INFO     | gram_sdpo.__main__ | step 66 | acc 0.203 | tokens 1536 | trained 24 | loss 0.0284
+2026-12-02 17:55:57 | INFO     | gram_sdpo.__main__ | step 67 | acc 0.312 | tokens 1194 | trained 36 | loss 0.0281
+2026-12-02 18:03:22 | INFO     | gram_sdpo.__main__ | step 68 | acc 0.203 | tokens 1203 | trained 32 | loss 0.0254
+2026-12-02 18:09:55 | INFO     | gram_sdpo.__main__ | step 69 | acc 0.266 | tokens 1260 | trained 40 | loss 0.0225
+2026-12-02 18:15:58 | INFO     | gram_sdpo.__main__ | step 70 | acc 0.328 | tokens 1300 | trained 40 | loss 0.0288
+2026-12-02 18:15:59 | INFO     | gram_sdpo.__main__ | Saved adapter and trainer state to runs/sdpo_kl_jsd/checkpoints/step-00070
+2026-12-02 18:22:33 | INFO     | gram_sdpo.__main__ | step 71 | acc 0.391 | tokens 1149 | trained 44 | loss 0.0309
+2026-12-02 18:29:57 | INFO     | gram_sdpo.__main__ | step 72 | acc 0.266 | tokens 1401 | trained 36 | loss 0.0298
+2026-12-02 18:37:45 | INFO     | gram_sdpo.__main__ | step 73 | acc 0.203 | tokens 1513 | trained 28 | loss 0.0209
+2026-12-02 18:45:31 | INFO     | gram_sdpo.__main__ | step 74 | acc 0.125 | tokens 1632 | trained 12 | loss 0.0278
+2026-12-02 18:51:07 | INFO     | gram_sdpo.__main__ | step 75 | acc 0.141 | tokens 1289 | trained 20 | loss 0.0336
+2026-12-02 18:51:07 | INFO     | gram_sdpo.__main__ | Saved adapter and trainer state to runs/sdpo_kl_jsd/checkpoints/step-00075
+2026-12-02 18:56:49 | INFO     | gram_sdpo.__main__ | step 76 | acc 0.172 | tokens 1258 | trained 24 | loss 0.0278
+2026-12-02 19:04:22 | INFO     | gram_sdpo.__main__ | step 77 | acc 0.219 | tokens 1433 | trained 24 | loss 0.0235
+2026-12-02 19:11:25 | INFO     | gram_sdpo.__main__ | step 78 | acc 0.172 | tokens 1233 | trained 28 | loss 0.0236
+2026-12-02 19:17:50 | INFO     | gram_sdpo.__main__ | step 79 | acc 0.312 | tokens 1145 | trained 28 | loss 0.0299
+2026-12-02 19:23:32 | INFO     | gram_sdpo.__main__ | step 80 | acc 0.406 | tokens 1239 | trained 48 | loss 0.0316
+2026-12-02 19:23:33 | INFO     | gram_sdpo.__main__ | Saved adapter and trainer state to runs/sdpo_kl_jsd/checkpoints/step-00080
+2026-12-02 19:29:38 | INFO     | gram_sdpo.__main__ | step 81 | acc 0.406 | tokens 1339 | trained 44 | loss 0.0262
+2026-12-02 19:36:46 | INFO     | gram_sdpo.__main__ | step 82 | acc 0.312 | tokens 1373 | trained 36 | loss 0.0298
+2026-12-02 19:43:02 | INFO     | gram_sdpo.__main__ | step 83 | acc 0.234 | tokens 1259 | trained 36 | loss 0.0346
+2026-12-02 19:51:00 | INFO     | gram_sdpo.__main__ | step 84 | acc 0.234 | tokens 1587 | trained 28 | loss 0.0224
+2026-12-02 19:56:45 | INFO     | gram_sdpo.__main__ | step 85 | acc 0.297 | tokens 1260 | trained 32 | loss 0.0308
+2026-12-02 19:56:45 | INFO     | gram_sdpo.__main__ | Saved adapter and trainer state to runs/sdpo_kl_jsd/checkpoints/step-00085
+2026-12-02 20:01:35 | INFO     | gram_sdpo.__main__ | step 86 | acc 0.203 | tokens 1162 | trained 24 | loss 0.0319
+2026-12-02 20:07:32 | INFO     | gram_sdpo.__main__ | step 87 | acc 0.234 | tokens 1274 | trained 24 | loss 0.0222
+2026-12-02 20:13:41 | INFO     | gram_sdpo.__main__ | step 88 | acc 0.156 | tokens 1264 | trained 24 | loss 0.0223
+2026-12-02 20:20:58 | INFO     | gram_sdpo.__main__ | step 89 | acc 0.219 | tokens 1394 | trained 24 | loss 0.0320
+2026-12-02 20:28:41 | INFO     | gram_sdpo.__main__ | step 90 | acc 0.359 | tokens 1058 | trained 32 | loss 0.0249
+2026-12-02 20:28:41 | INFO     | gram_sdpo.__main__ | Saved adapter and trainer state to runs/sdpo_kl_jsd/checkpoints/step-00090
+2026-12-02 20:35:56 | INFO     | gram_sdpo.__main__ | step 91 | acc 0.344 | tokens 1212 | trained 36 | loss 0.0205
+2026-12-02 20:41:45 | INFO     | gram_sdpo.__main__ | step 92 | acc 0.297 | tokens 1261 | trained 28 | loss 0.0287
+2026-12-02 20:48:01 | INFO     | gram_sdpo.__main__ | step 93 | acc 0.172 | tokens 1455 | trained 24 | loss 0.0203
+2026-12-02 20:55:12 | INFO     | gram_sdpo.__main__ | step 94 | acc 0.188 | tokens 1263 | trained 24 | loss 0.0245
+2026-12-02 21:00:24 | INFO     | gram_sdpo.__main__ | step 95 | acc 0.297 | tokens 1167 | trained 36 | loss 0.0213
+2026-12-02 21:00:24 | INFO     | gram_sdpo.__main__ | Saved adapter and trainer state to runs/sdpo_kl_jsd/checkpoints/step-00095
+2026-12-02 21:06:15 | INFO     | gram_sdpo.__main__ | step 96 | acc 0.266 | tokens 1362 | trained 32 | loss 0.0271
+2026-12-02 21:12:20 | INFO     | gram_sdpo.__main__ | step 97 | acc 0.312 | tokens 1283 | trained 28 | loss 0.0262
+2026-12-02 21:18:54 | INFO     | gram_sdpo.__main__ | step 98 | acc 0.234 | tokens 1254 | trained 24 | loss 0.0307
+2026-12-02 21:26:02 | INFO     | gram_sdpo.__main__ | step 99 | acc 0.438 | tokens 1127 | trained 44 | loss 0.0288
+2026-12-02 21:29:35 | INFO     | gram_sdpo.__main__ | step 100 | acc 0.266 | tokens 975 | trained 20 | loss 0.0284
+2026-12-02 21:29:36 | INFO     | gram_sdpo.__main__ | Saved adapter and trainer state to runs/sdpo_kl_jsd/checkpoints/step-00100
