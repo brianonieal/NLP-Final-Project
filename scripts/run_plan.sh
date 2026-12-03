@@ -18,6 +18,8 @@
 #   SEED=0               training and sampling seed. Any other value adds
 #                        "_s<SEED>" to the run folder names, so a new seed
 #                        never overwrites an earlier run.
+#   DIVERGENCE=kl        divergence in the SDPO loss, kl or jsd. jsd adds
+#                        "_jsd" to the run folder names.
 #   THINKING=false       Qwen3 thinking mode for the real runs
 #   ROLLOUT_BATCH=8      prompts per sampling call during training
 #   EVAL_BATCH=2         prompts per sampling call during evaluation
@@ -30,14 +32,18 @@ set -euo pipefail
 
 RUNS="${RUNS:-runs}"
 SEED="${SEED:-0}"
+DIVERGENCE="${DIVERGENCE:-kl}"
 THINKING="${THINKING:-false}"
 SUFFIX=""
+if [ "${DIVERGENCE}" != "kl" ]; then
+    SUFFIX="_${DIVERGENCE}"
+fi
 if [ "${SEED}" != "0" ]; then
-    SUFFIX="_s${SEED}"
+    SUFFIX="${SUFFIX}_s${SEED}"
 fi
 SHARED="rollout.batch_size=${ROLLOUT_BATCH:-8} eval.batch_size=${EVAL_BATCH:-2} \
 train.save_every=5 train.seed=${SEED} eval.probe_file=${RUNS}/probes.json \
-model.enable_thinking=${THINKING}"
+model.enable_thinking=${THINKING} loss.divergence=${DIVERGENCE}"
 
 ensure_probes() {
     # Reuse the saved probes so every run is measured on the same text. The
