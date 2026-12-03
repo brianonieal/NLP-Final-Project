@@ -1,0 +1,15 @@
+2026-12-02 10:17:41 | INFO     | gram_sdpo.modeling | Loading Qwen/Qwen3-1.7B on cuda as torch.bfloat16
+2026-12-02 10:17:45 | INFO     | gram_sdpo.modeling | Trainable parameters: 6422528 of 1726997504 (0.372%)
+2026-12-02 10:17:46 | INFO     | gram_sdpo.data | Loading dapo-math-17k from BytedTsinghua-SIA/DAPO-Math-17k
+2026-12-02 10:17:51 | INFO     | gram_sdpo.data | Loaded 17255 distinct problems from dapo-math-17k
+2026-12-02 10:17:51 | INFO     | gram_sdpo.data | Loading aime24 from BytedTsinghua-SIA/AIME-2024
+2026-12-02 10:17:51 | INFO     | gram_sdpo.data | Loaded 30 distinct problems from aime24
+2026-12-02 10:17:51 | INFO     | gram_sdpo.data | Loading amc23 from zwhe99/amc23
+2026-12-02 10:17:51 | INFO     | gram_sdpo.data | Loaded 40 distinct problems from amc23
+2026-12-02 10:17:51 | INFO     | gram_sdpo.__main__ | Using 32 saved probes from runs/probes.json
+2026-12-02 10:17:51 | INFO     | gram_sdpo.__main__ | Evaluating base
+2026-12-02 13:05:33 | INFO     | gram_sdpo.__main__ | heldout: Acc@k 0.309
+2026-12-02 14:06:16 | INFO     | gram_sdpo.__main__ | aime24: Acc@k 0.129
+2026-12-02 15:07:20 | INFO     | gram_sdpo.__main__ | amc23: Acc@k 0.459
+2026-12-02 15:07:25 | INFO     | gram_sdpo.__main__ | Gram distance from the base model: 0.000000
+2026-12-02 15:07:25 | INFO     | gram_sdpo.__main__ | Wrote runs/sdpo_s2/eval/base.json

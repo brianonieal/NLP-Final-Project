@@ -1,0 +1,31 @@
+2026-12-02 06:44:18 | INFO     | gram_sdpo.modeling | Loading Qwen/Qwen3-1.7B on cuda as torch.bfloat16
+2026-12-02 06:44:22 | INFO     | gram_sdpo.modeling | Trainable parameters: 6422528 of 1726997504 (0.372%)
+2026-12-02 06:44:22 | INFO     | gram_sdpo.data | Loading dapo-math-17k from BytedTsinghua-SIA/DAPO-Math-17k
+2026-12-02 06:44:27 | INFO     | gram_sdpo.data | Loaded 17255 distinct problems from dapo-math-17k
+2026-12-02 06:44:28 | INFO     | gram_sdpo.data | Loading aime24 from BytedTsinghua-SIA/AIME-2024
+2026-12-02 06:44:28 | INFO     | gram_sdpo.data | Loaded 30 distinct problems from aime24
+2026-12-02 06:44:28 | INFO     | gram_sdpo.data | Loading amc23 from zwhe99/amc23
+2026-12-02 06:44:28 | INFO     | gram_sdpo.data | Loaded 40 distinct problems from amc23
+2026-12-02 06:44:28 | INFO     | gram_sdpo.__main__ | Using 32 saved probes from runs/probes.json
+2026-12-02 06:44:29 | INFO     | gram_sdpo.modeling | Loaded adapter weights from runs/sdpo_s1/checkpoints/step-00100
+2026-12-02 06:44:29 | INFO     | gram_sdpo.__main__ | Evaluating step-00100
+2026-12-02 08:42:21 | INFO     | gram_sdpo.__main__ | heldout: Acc@k 0.216
+2026-12-02 09:27:00 | INFO     | gram_sdpo.__main__ | aime24: Acc@k 0.067
+2026-12-02 10:03:56 | INFO     | gram_sdpo.__main__ | amc23: Acc@k 0.391
+2026-12-02 10:04:01 | INFO     | gram_sdpo.__main__ | Gram distance from the base model: 0.004642
+2026-12-02 10:04:01 | INFO     | gram_sdpo.__main__ | Wrote runs/sdpo_s1/eval/step-00100.json
+2026-12-02 15:07:28 | INFO     | gram_sdpo.modeling | Loading Qwen/Qwen3-1.7B on cuda as torch.bfloat16
+2026-12-02 15:07:32 | INFO     | gram_sdpo.modeling | Trainable parameters: 6422528 of 1726997504 (0.372%)
+2026-12-02 15:07:33 | INFO     | gram_sdpo.data | Loading dapo-math-17k from BytedTsinghua-SIA/DAPO-Math-17k
+2026-12-02 15:07:38 | INFO     | gram_sdpo.data | Loaded 17255 distinct problems from dapo-math-17k
+2026-12-02 15:07:38 | INFO     | gram_sdpo.data | Loading aime24 from BytedTsinghua-SIA/AIME-2024
+2026-12-02 15:07:38 | INFO     | gram_sdpo.data | Loaded 30 distinct problems from aime24
+2026-12-02 15:07:38 | INFO     | gram_sdpo.data | Loading amc23 from zwhe99/amc23
+2026-12-02 15:07:38 | INFO     | gram_sdpo.data | Loaded 40 distinct problems from amc23
+2026-12-02 15:07:38 | INFO     | gram_sdpo.__main__ | Using 32 saved probes from runs/probes.json
+2026-12-02 15:07:38 | INFO     | gram_sdpo.__main__ | Evaluating base
+2026-12-02 17:56:06 | INFO     | gram_sdpo.__main__ | heldout: Acc@k 0.319
+2026-12-02 18:54:37 | INFO     | gram_sdpo.__main__ | aime24: Acc@k 0.125
+2026-12-02 19:57:04 | INFO     | gram_sdpo.__main__ | amc23: Acc@k 0.452
+2026-12-02 19:57:09 | INFO     | gram_sdpo.__main__ | Gram distance from the base model: 0.000000
+2026-12-02 19:57:09 | INFO     | gram_sdpo.__main__ | Wrote runs/sdpo_s1/eval/base.json

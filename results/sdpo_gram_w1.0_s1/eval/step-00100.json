@@ -1,0 +1,39 @@
+{
+  "benchmarks": {
+    "heldout": {
+      "k": 16.0,
+      "problems": 100.0,
+      "acc_at_k": 0.225625,
+      "pass_at_k": 0.57,
+      "mean_response_tokens": 1053.72875,
+      "mean_epistemic_tokens": 0.18125,
+      "unfinished_fraction": 0.0175
+    },
+    "aime24": {
+      "k": 16.0,
+      "problems": 30.0,
+      "acc_at_k": 0.06666666666666667,
+      "pass_at_k": 0.23333333333333334,
+      "mean_response_tokens": 1264.2145833333334,
+      "mean_epistemic_tokens": 0.17708333333333334,
+      "unfinished_fraction": 0.027083333333333334
+    },
+    "amc23": {
+      "k": 16.0,
+      "problems": 40.0,
+      "acc_at_k": 0.4109375,
+      "pass_at_k": 0.7,
+      "mean_response_tokens": 853.7828125,
+      "mean_epistemic_tokens": 0.225,
+      "unfinished_fraction": 0.003125
+    }
+  },
+  "gram_distance": 0.0009557393186696572,
+  "run": "sdpo_gram_w1.0_s1",
+  "checkpoint": "step-00100",
+  "step": 100,
+  "model": "Qwen/Qwen3-1.7B",
+  "gram_weight": 1.0,
+  "kl_weight": 0.0,
+  "seed": 1
+}
