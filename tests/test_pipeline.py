@@ -2,7 +2,9 @@
 """End-to-end tests on a tiny random model: sampling, losses, training, evaluation."""
 
 import json
+import logging
 import random
+from pathlib import Path
 
 import pytest
 import torch
@@ -30,7 +32,7 @@ from gram_sdpo.objectives.sdpo import (
     gram_distance,
 )
 from gram_sdpo.training import train as train_module
-from gram_sdpo.training.train import latest_checkpoint, train
+from gram_sdpo.training.train import TRAINER_STATE_FILE, latest_checkpoint, train
 
 
 def always_correct(response: str, truth: str) -> bool:
@@ -351,6 +353,92 @@ def test_training_resumes_from_the_newest_checkpoint(tiny_model, tiny_tokenizer,
     steps = [json.loads(x)["step"] for x in (run_dir / "train_log.jsonl").read_text().splitlines()]
     assert steps == [1, 2, 3]
     assert latest_checkpoint(run_dir).name == "step-00003"
+
+
+def trainer_state_steps(run_dir) -> list[str]:
+    """Names of the checkpoint folders that still hold a trainer state file."""
+    folders = sorted((run_dir / "checkpoints").glob("step-*"))
+    return [folder.name for folder in folders if (folder / TRAINER_STATE_FILE).exists()]
+
+
+class MessageCollector(logging.Handler):
+    """A log handler that keeps every message it receives."""
+
+    def __init__(self) -> None:
+        """Start with no messages."""
+        super().__init__(level=logging.INFO)
+        self.messages: list[str] = []
+
+    def emit(self, record: logging.LogRecord) -> None:
+        """Keep the formatted message."""
+        self.messages.append(record.getMessage())
+
+
+def test_only_the_newest_checkpoint_keeps_its_trainer_state(
+    tiny_model, tiny_tokenizer, tiny_config
+):
+    """Three saves leave one trainer state, every adapter, and a run that still resumes."""
+    tiny_config.train.steps = 3
+    problems = toy_problems(8)
+    train_logger = train_module.logger
+    collector, old_level = MessageCollector(), train_logger.level
+    train_logger.addHandler(collector)
+    train_logger.setLevel(logging.INFO)
+    try:
+        run_dir = train(tiny_config, always_correct, tiny_model, tiny_tokenizer, problems)
+    finally:
+        train_logger.removeHandler(collector)
+        train_logger.setLevel(old_level)
+
+    folders = sorted((run_dir / "checkpoints").glob("step-*"))
+    assert [f.name for f in folders] == ["step-00001", "step-00002", "step-00003"]
+    assert all((f / "adapter_model.safetensors").exists() for f in folders)
+    assert trainer_state_steps(run_dir) == ["step-00003"]
+    assert not list(run_dir.glob("checkpoints/*/*.tmp"))
+    removals = [m for m in collector.messages if m.startswith("Removed older trainer")]
+    assert len(removals) == 3
+    assert removals[0].endswith("none")
+    assert "step-00001" in removals[1] and "step-00002" in removals[2]
+
+    tiny_config.train.steps = 4
+    train(tiny_config, always_correct, tiny_model, tiny_tokenizer, problems, resume=True)
+    steps = [json.loads(x)["step"] for x in (run_dir / "train_log.jsonl").read_text().splitlines()]
+    assert steps == [1, 2, 3, 4]
+    assert trainer_state_steps(run_dir) == ["step-00004"]
+    assert len(list((run_dir / "checkpoints").glob("step-*/adapter_model.safetensors"))) == 4
+
+
+def test_keep_all_trainer_states_keeps_every_one(tiny_model, tiny_tokenizer, tiny_config):
+    """With the flag on, no trainer state is deleted."""
+    tiny_config.train.steps = 3
+    tiny_config.train.keep_all_trainer_states = True
+    run_dir = train(tiny_config, always_correct, tiny_model, tiny_tokenizer, toy_problems(8))
+    assert trainer_state_steps(run_dir) == ["step-00001", "step-00002", "step-00003"]
+
+
+def test_a_crash_while_saving_leaves_the_older_trainer_state(
+    tiny_model, tiny_tokenizer, tiny_config, monkeypatch
+):
+    """If the trainer state write dies after the adapter is saved, the older state survives."""
+    real_save = torch.save
+
+    def crash_on_second_save(obj, path, *args, **kwargs):
+        """Leave a truncated file for step 2's trainer state, then fail like a killed process."""
+        if "step-00002" in str(path):
+            Path(path).write_bytes(b"truncated")
+            raise RuntimeError("simulated crash")
+        return real_save(obj, path, *args, **kwargs)
+
+    monkeypatch.setattr(train_module.torch, "save", crash_on_second_save)
+    with pytest.raises(RuntimeError, match="simulated crash"):
+        train(tiny_config, always_correct, tiny_model, tiny_tokenizer, toy_problems(8))
+
+    run_dir = Path(tiny_config.train.output_dir)
+    newer = run_dir / "checkpoints" / "step-00002"
+    assert (newer / "adapter_model.safetensors").exists()
+    assert not (newer / TRAINER_STATE_FILE).exists()
+    assert trainer_state_steps(run_dir) == ["step-00001"]
+    assert latest_checkpoint(run_dir).name == "step-00001"
 
 
 def test_resume_with_no_checkpoint_starts_from_step_one(tiny_model, tiny_tokenizer, tiny_config):

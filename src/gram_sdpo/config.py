@@ -86,6 +86,7 @@ class TrainConfig:
     warmup_steps: int = 10
     grad_clip: float = 1.0
     save_every: int = 20
+    keep_all_trainer_states: bool = False
     output_dir: str = "runs/sdpo"
     seed: int = 0
 

@@ -5,7 +5,7 @@ The SDPO training loop. Imports `config`, `data`, `modeling`, `objectives`,
 
 | File | Contents |
 | --- | --- |
-| `train.py` | `train_step`, `train`, `latest_checkpoint`, `TRAINER_STATE_FILE`, `ScoreFn`, `_mean`, `main` |
+| `train.py` | `train_step`, `train`, `latest_checkpoint`, `save_checkpoint`, `TRAINER_STATE_FILE`, `ScoreFn`, `_mean`, `main` |
 
 Run it with `python -m gram_sdpo.training.train --config configs/<file>.yaml`.
 
@@ -26,8 +26,15 @@ The LR scheduler advances only on steps that trained on something.
   config.yaml          # read by analysis/timing.py
   train_log.jsonl      # one JSON line per step, keys from train_step
   train.log
-  checkpoints/step-NNNNN/   # PEFT adapter + trainer_state.pt
+  checkpoints/step-NNNNN/   # PEFT adapter; the newest also has trainer_state.pt
 ```
+
+- Only the newest checkpoint keeps `trainer_state.pt` (optimizer + scheduler),
+  unless `train.keep_all_trainer_states: true`. `save_checkpoint` writes the new
+  adapter and trainer state (temp file, then rename) before deleting older trainer
+  states, so a crash mid-save always leaves one resumable checkpoint. Adapters are
+  never deleted. On Google Drive, deleted files go to the Drive trash and still
+  count toward quota until the trash is emptied.
 
 - `analysis/timing.py` reads the metric keys in `train_log.jsonl`. Rename them in
   both places.
