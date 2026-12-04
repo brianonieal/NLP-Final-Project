@@ -55,7 +55,7 @@ class RolloutConfig:
 class LossConfig:
     """The SDPO loss and the two regularizers compared in the proposal."""
 
-    divergence: str = "kl"
+    divergence: str = "jsd"
     top_k_logits: int | None = 100
     train_max_tokens: int = 2048
     solution_includes_thinking: bool = True

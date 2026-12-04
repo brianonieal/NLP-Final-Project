@@ -16,7 +16,7 @@ rollout:
   max_new_tokens: 4096          # TEAM
   batch_size: 16
 loss:
-  divergence: kl                # the proposal's formula. Kim et al. used jsd.
+  divergence: jsd               # matches Kim et al. kl remains available via --override loss.divergence=kl
   top_k_logits: 100
   train_max_tokens: 2048        # TEAM
   solution_includes_thinking: true

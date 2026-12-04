@@ -14,10 +14,12 @@ rollout:
   max_new_tokens: 4096
   batch_size: 8
 loss:
-  divergence: kl
+  divergence: jsd               # matches Kim et al. kl remains available via --override loss.divergence=kl
   top_k_logits: 100
   train_max_tokens: 2048
   gram_weight: 1.0
+  # The KL penalty is always reverse KL toward the base model (hardcoded "kl" in
+  # objectives/sdpo.py), so this run pairs JS distillation with a reverse-KL penalty.
   kl_weight: 0.1
 train:
   steps: 1
