@@ -156,7 +156,12 @@ def is_correct(response: str, truth: str) -> bool:
     Returns:
         ``True`` when the final boxed answer matches ``truth``. A response
         with no complete box, such as one cut off by the token limit, is wrong.
+        So is a response cut off inside a thinking block: it has an opening
+        ``<think>`` with no closing tag after it, and any box it holds is part
+        of the unfinished reasoning, not a final answer.
     """
+    if response.rfind("<think>") > response.rfind("</think>"):
+        return False
     final_part = response.rsplit("</think>", 1)[-1]
     predicted = extract_boxed(final_part)
     if predicted is None:

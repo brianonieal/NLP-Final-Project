@@ -83,3 +83,17 @@ def test_is_correct_needs_a_box_after_the_thinking():
 def test_is_correct_rejects_truncated_responses():
     """A response cut off before its answer is wrong."""
     assert not is_correct("<think>let me check this very long", "34")
+
+
+def test_is_correct_rejects_a_box_inside_an_unfinished_thinking_block():
+    """A response cut off mid-thinking is wrong even if its reasoning holds a box."""
+    assert not is_correct("<think>a first guess is \\boxed{34}, but let me check", "34")
+    assert not is_correct(
+        "<think>try 3</think> \\boxed{3} <think>no, it is \\boxed{34}, because", "34"
+    )
+
+
+def test_is_correct_accepts_a_finished_thinking_block_and_plain_answers():
+    """Finished thinking and thinking-off responses are scored as before."""
+    assert is_correct("<think>so \\boxed{3}? no</think>\n\nThe answer is \\boxed{34}.", "34")
+    assert is_correct("The answer is \\boxed{34}.", "34")
