@@ -1,6 +1,8 @@
 # GenAI disclosure: Claude (Anthropic) generated this file. Brian Onieal reviewed it.
 """Tests for configuration loading, datasets, and prompts."""
 
+from pathlib import Path
+
 import pytest
 
 from gram_sdpo.config import Config, ModelConfig, apply_overrides, load_config
@@ -19,6 +21,8 @@ from gram_sdpo.data.data import (
     toy_problems,
 )
 
+CONFIG_DIR = Path(__file__).resolve().parents[1] / "configs"
+
 
 def test_load_config_reads_values_and_keeps_defaults(tmp_path):
     """Listed keys are applied and the rest keep their defaults."""
@@ -33,6 +37,24 @@ def test_load_config_reads_values_and_keeps_defaults(tmp_path):
 def test_default_lora_targets_attention_and_mlp():
     """By default LoRA wraps all four attention and all three MLP projections."""
     assert set(ModelConfig().lora_target_modules) == {
+        "q_proj",
+        "k_proj",
+        "v_proj",
+        "o_proj",
+        "gate_proj",
+        "up_proj",
+        "down_proj",
+    }
+
+
+@pytest.mark.parametrize("name", ["sdpo", "sdpo_kl", "sdpo_gram", "colab_timing"])
+def test_experiment_configs_use_jsd_and_rank_32_lora(name):
+    """Each experiment config trains with JSD and rank-32 LoRA on attention and MLP."""
+    config = load_config(CONFIG_DIR / f"{name}.yaml")
+    assert config.loss.divergence == "jsd"
+    assert config.model.lora_r == 32
+    assert config.model.lora_alpha == 64
+    assert set(config.model.lora_target_modules) == {
         "q_proj",
         "k_proj",
         "v_proj",
