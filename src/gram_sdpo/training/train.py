@@ -29,6 +29,7 @@ from gram_sdpo.data.data import (
 )
 from gram_sdpo.modeling.modeling import load_adapter_weights, load_student, release_gpu_cache
 from gram_sdpo.modeling.rollout import sample_responses
+from gram_sdpo.modeling.vllm_engine import make_sampler
 from gram_sdpo.objectives.sdpo import choose_solution, example_losses
 from gram_sdpo.scoring.scoring import epistemic_token_count, is_correct
 from gram_sdpo.utils.logging_utils import configure_logging, get_logger
@@ -52,6 +53,7 @@ def train_step(
     score_fn: ScoreFn,
     rng: random.Random,
     generator: torch.Generator,
+    sampler: Any | None = None,
 ) -> dict[str, float]:
     """Run one SDPO step: sample, score, and update on the usable attempts.
 
@@ -64,6 +66,8 @@ def train_step(
         score_fn: ``(response, reference answer) -> correct``.
         rng: Random source for solution choice.
         generator: Random generator for the Gram token sample.
+        sampler: Optional ``VllmSampler``. The student's current adapter is
+            saved and handed to it before sampling.
 
     Returns:
         Metrics for the step: accuracy, response length, uncertainty-word
@@ -77,6 +81,8 @@ def train_step(
     if torch.cuda.is_available():
         torch.cuda.reset_peak_memory_stats()
     sampling_started = time.time()
+    if sampler is not None:
+        sampler.use_student(model, Path(config.train.output_dir) / "vllm_adapter")
     groups = sample_responses(
         model,
         tokenizer,
@@ -87,6 +93,7 @@ def train_step(
         top_p=config.rollout.top_p,
         top_k=config.rollout.top_k,
         batch_size=config.rollout.batch_size,
+        sampler=sampler,
     )
     sampling_seconds = time.time() - sampling_started
     release_gpu_cache()
@@ -176,6 +183,7 @@ def train(
     tokenizer: Any | None = None,
     problems: list[Problem] | None = None,
     resume: bool = False,
+    sampler: Any | None = None,
 ) -> Path:
     """Train the student with SDPO and save adapter checkpoints.
 
@@ -189,6 +197,8 @@ def train(
             there is one. The adapter, optimizer, and schedule are restored.
             Random draws restart from a seed derived from the step, so a
             resumed run is repeatable but not identical to an unbroken one.
+        sampler: Optional preloaded ``VllmSampler``, for tests. When it is
+            ``None`` and ``inference.engine`` is ``vllm``, one is started.
 
     Returns:
         The run folder. It holds ``config.yaml``, ``train_log.jsonl``, and a
@@ -202,6 +212,9 @@ def train(
     rng = random.Random(config.train.seed)
     generator = torch.Generator().manual_seed(config.train.seed)
 
+    # vLLM starts first, while the GPU is still empty, so it can claim its share.
+    if sampler is None:
+        sampler = make_sampler(config)
     if model is None or tokenizer is None:
         model, tokenizer, _ = load_student(config.model)
     if problems is None:
@@ -240,7 +253,7 @@ def train(
             started = time.time()
             batch = rng.sample(problems, min(config.train.questions_per_step, len(problems)))
             metrics = train_step(
-                model, tokenizer, optimizer, config, batch, score_fn, rng, generator
+                model, tokenizer, optimizer, config, batch, score_fn, rng, generator, sampler
             )
             if metrics["attempts_trained"]:
                 scheduler.step()

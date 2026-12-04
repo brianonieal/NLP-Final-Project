@@ -52,6 +52,25 @@ class RolloutConfig:
 
 
 @dataclass
+class InferenceConfig:
+    """Which engine samples responses, and how vLLM shares the GPU.
+
+    ``engine: hf`` samples with Hugging Face ``generate``, as the first round
+    of runs did. ``engine: vllm`` samples with vLLM in the same job. vLLM loads
+    its own copy of the base model and receives the current LoRA adapter
+    before every sampling call, so it always samples from the student as it
+    stands. Thinking-on responses are several times longer, and vLLM samples
+    them far faster.
+    """
+
+    engine: str = "hf"
+    gpu_memory_utilization: float = 0.5
+    max_model_len: int | None = None
+    sleep_between_calls: bool = True
+    enforce_eager: bool = False
+
+
+@dataclass
 class LossConfig:
     """The SDPO loss and the two regularizers compared in the proposal."""
 
@@ -104,6 +123,7 @@ class Config:
     model: ModelConfig = field(default_factory=ModelConfig)
     data: DataConfig = field(default_factory=DataConfig)
     rollout: RolloutConfig = field(default_factory=RolloutConfig)
+    inference: InferenceConfig = field(default_factory=InferenceConfig)
     loss: LossConfig = field(default_factory=LossConfig)
     train: TrainConfig = field(default_factory=TrainConfig)
     eval: EvalConfig = field(default_factory=EvalConfig)
@@ -116,6 +136,12 @@ class Config:
         """Raise ``ValueError`` when a setting cannot be run."""
         if self.loss.divergence not in {"kl", "jsd"}:
             raise ValueError(f"loss.divergence must be 'kl' or 'jsd', got {self.loss.divergence!r}")
+        if self.inference.engine not in {"hf", "vllm"}:
+            raise ValueError(
+                f"inference.engine must be 'hf' or 'vllm', got {self.inference.engine!r}"
+            )
+        if not 0 < self.inference.gpu_memory_utilization < 1:
+            raise ValueError("inference.gpu_memory_utilization must be between 0 and 1")
         if self.loss.gram_target not in {"base", "teacher"}:
             raise ValueError(
                 f"loss.gram_target must be 'base' or 'teacher', got {self.loss.gram_target!r}"

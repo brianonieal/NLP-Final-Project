@@ -68,6 +68,7 @@ def sample_responses(
     top_p: float = 1.0,
     top_k: int = 0,
     batch_size: int = 8,
+    sampler: Any | None = None,
 ) -> list[list[Rollout]]:
     """Sample ``n_per_prompt`` responses for each prompt.
 
@@ -82,10 +83,25 @@ def sample_responses(
         top_k: Top-k sampling cutoff. Zero turns it off.
         batch_size: Prompts per generation call. If the GPU runs out of
             memory, the batch is halved and the same prompts are tried again.
+            Not used by vLLM, which schedules its own batches.
+        sampler: A ``VllmSampler``. When given, vLLM samples instead of
+            ``model.generate``, from whatever adapter the sampler was last
+            told to use.
 
     Returns:
         One list of rollouts per prompt, in the order given.
     """
+    if sampler is not None:
+        return sampler.sample(
+            tokenizer,
+            prompts,
+            n_per_prompt=n_per_prompt,
+            max_new_tokens=max_new_tokens,
+            temperature=temperature,
+            top_p=top_p,
+            top_k=top_k,
+            end_ids=end_token_ids(model, tokenizer),
+        )
     was_training = model.training
     model.eval()
     device = next(model.parameters()).device

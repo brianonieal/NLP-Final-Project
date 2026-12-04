@@ -89,9 +89,17 @@ def forward_response(
     """
     device = next(model.parameters()).device
     input_ids = torch.tensor([prompt_ids + response_ids], device=device)
-    output = model(input_ids=input_ids, output_hidden_states=hidden_layers is not None)
     start, count = len(prompt_ids), len(response_ids)
-    logits = output.logits[0, start - 1 : start + count - 1]
+    # Only the last count + 1 positions predict response tokens. Asking for
+    # just those logits matters with thinking on: the self-teacher's prompt
+    # holds a full correct rollout, often thousands of tokens, and logits for
+    # every position would take gigabytes at a 150k-token vocabulary.
+    output = model(
+        input_ids=input_ids,
+        output_hidden_states=hidden_layers is not None,
+        logits_to_keep=count + 1,
+    )
+    logits = output.logits[0, :count]
     hidden = []
     if hidden_layers is not None:
         hidden = [output.hidden_states[layer][0, start : start + count] for layer in hidden_layers]
