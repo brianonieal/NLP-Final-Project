@@ -92,7 +92,13 @@ def test_override_without_equals_is_rejected():
 
 
 @pytest.mark.parametrize(
-    "override", ["loss.divergence=mse", "loss.gram_target=student", "loss.gram_weight=-1"]
+    "override",
+    [
+        "loss.divergence=mse",
+        "loss.gram_target=student",
+        "loss.gram_weight=-1",
+        "model.gradient_checkpointing=1",
+    ],
 )
 def test_invalid_settings_are_rejected(tmp_path, override):
     """Settings that cannot be run fail at load time."""

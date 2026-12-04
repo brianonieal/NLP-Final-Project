@@ -89,6 +89,26 @@ def attach_lora(model: Any, config: ModelConfig) -> Any:
     return get_peft_model(model, lora)
 
 
+def enable_gradient_checkpointing(model: Any) -> None:
+    """Recompute layer activations in the backward pass instead of storing them.
+
+    This trades extra compute for less GPU memory during the training forward
+    passes. Transformers only checkpoints a layer when the model is in training
+    mode and gradients are on, so sampling (which runs in evaluation mode) and
+    the no-gradient base-model passes are unaffected.
+
+    Args:
+        model: A PEFT model with adapters already attached.
+    """
+    model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+    # The frozen embeddings would otherwise give the first checkpointed layer an
+    # input that does not require gradients.
+    model.enable_input_require_grads()
+    # The training forward passes never use the cache. generate() reads its own
+    # generation_config.use_cache, so sampling keeps its KV cache.
+    model.config.use_cache = False
+
+
 def load_student(config: ModelConfig) -> tuple[Any, Any, torch.device]:
     """Load the base model, attach fresh adapters, and prepare the tokenizer.
 
@@ -106,6 +126,9 @@ def load_student(config: ModelConfig) -> tuple[Any, Any, torch.device]:
     tokenizer = prepare_tokenizer(AutoTokenizer.from_pretrained(config.name))
     base = AutoModelForCausalLM.from_pretrained(config.name, dtype=dtype).to(device)
     model = attach_lora(base, config)
+    if config.gradient_checkpointing:
+        enable_gradient_checkpointing(model)
+        logger.info("Gradient checkpointing is on")
     trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
     total = sum(p.numel() for p in model.parameters())
     logger.info(

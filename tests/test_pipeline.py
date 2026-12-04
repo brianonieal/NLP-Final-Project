@@ -15,7 +15,13 @@ from gram_sdpo.evaluation.evaluate import (
     evaluate_checkpoint,
     load_or_build_probes,
 )
-from gram_sdpo.modeling.modeling import base_model, load_adapter_weights, resolve_dtype
+from gram_sdpo.modeling.modeling import (
+    base_model,
+    enable_gradient_checkpointing,
+    load_adapter_weights,
+    load_student,
+    resolve_dtype,
+)
 from gram_sdpo.modeling.rollout import Rollout, sample_responses, trim_at_end_token
 from gram_sdpo.objectives.sdpo import (
     choose_solution,
@@ -164,6 +170,111 @@ def test_losses_are_finite_and_train_only_the_adapters(
     losses["total"].backward()
     with_gradient = {n for n, p in tiny_model.named_parameters() if p.grad is not None}
     assert with_gradient and all("lora_" in name for name in with_gradient)
+
+
+def count_checkpointed_calls(model) -> list[int]:
+    """Wrap every layer's checkpoint function so each call adds one to the counter."""
+    calls = [0]
+    for module in model.modules():
+        if getattr(module, "gradient_checkpointing", False):
+            original = module._gradient_checkpointing_func
+
+            def counted(*args, _original=original, **kwargs):
+                """Count the call, then checkpoint as before."""
+                calls[0] += 1
+                return _original(*args, **kwargs)
+
+            module._gradient_checkpointing_func = counted
+    return calls
+
+
+def test_gradient_checkpointing_keeps_the_loss_and_gradients(
+    tiny_model, tiny_tokenizer, tiny_config
+):
+    """With checkpointing on, every loss term and every LoRA gradient is unchanged."""
+    perturb_adapters(tiny_model)
+    tiny_model.train()
+    tiny_config.loss.gram_weight = 1.0
+    tiny_config.loss.kl_weight = 1.0
+    args = (tiny_model, tiny_tokenizer, tiny_config, "What is 1 + 2?", [10, 11, 12, 13, 14], "abc")
+
+    def losses_and_gradients():
+        """Run one example forward and backward, returning losses and LoRA gradients."""
+        tiny_model.zero_grad(set_to_none=True)
+        losses = example_losses(*args)
+        losses["total"].backward()
+        grads = {n: p.grad.clone() for n, p in tiny_model.named_parameters() if "lora_" in n}
+        return {k: v.detach() for k, v in losses.items()}, grads
+
+    losses_off, grads_off = losses_and_gradients()
+    enable_gradient_checkpointing(tiny_model)
+    calls = count_checkpointed_calls(tiny_model)
+    losses_on, grads_on = losses_and_gradients()
+
+    assert calls[0] > 0, "checkpointing never ran, so the comparison proves nothing"
+    assert losses_on.keys() == losses_off.keys()
+    for key in losses_off:
+        assert torch.allclose(losses_on[key], losses_off[key]), key
+    assert grads_on.keys() == grads_off.keys() and grads_off
+    for name in grads_off:
+        assert torch.allclose(grads_on[name], grads_off[name]), name
+
+
+def test_sampling_is_unaffected_by_gradient_checkpointing(tiny_model, tiny_tokenizer):
+    """Sampling runs in eval mode, so no layer is checkpointed and the KV cache stays on."""
+    perturb_adapters(tiny_model)
+    tiny_model.train()
+
+    def sample():
+        """Draw a fixed-seed batch of rollouts and return their token ids."""
+        torch.manual_seed(0)
+        groups = sample_responses(tiny_model, tiny_tokenizer, ["ab", "abc"], 2, max_new_tokens=6)
+        return [[rollout.token_ids for rollout in group] for group in groups]
+
+    before = sample()
+    enable_gradient_checkpointing(tiny_model)
+    calls = count_checkpointed_calls(tiny_model)
+    step_lengths = []
+
+    def record_step_length(module, args, kwargs):
+        """Record how many new tokens each forward pass of the transformer receives."""
+        input_ids = args[0] if args else kwargs["input_ids"]
+        step_lengths.append(input_ids.shape[1])
+
+    hook = tiny_model.get_base_model().transformer.register_forward_pre_hook(
+        record_step_length, with_kwargs=True
+    )
+    try:
+        after = sample()
+    finally:
+        hook.remove()
+
+    assert after == before
+    assert calls[0] == 0
+    assert step_lengths[0] > 1 and set(step_lengths[1:]) == {1}, "generate() lost its KV cache"
+    assert tiny_model.training
+
+
+@pytest.mark.parametrize("enabled", [False, True])
+def test_load_student_turns_on_gradient_checkpointing_only_when_asked(
+    tiny_tokenizer, tiny_config, tmp_path, enabled
+):
+    """load_student checkpoints layers and turns off the model's cache only with the flag on."""
+    from transformers import GPT2Config, GPT2LMHeadModel
+
+    model_dir = tmp_path / "tiny"
+    GPT2LMHeadModel(
+        GPT2Config(vocab_size=len(tiny_tokenizer), n_positions=64, n_embd=32, n_layer=2, n_head=2)
+    ).save_pretrained(model_dir)
+    tiny_tokenizer.save_pretrained(model_dir)
+    tiny_config.model.name = str(model_dir)
+    tiny_config.model.gradient_checkpointing = enabled
+
+    model, _, _ = load_student(tiny_config.model)
+    flagged = [m for m in model.modules() if getattr(m, "gradient_checkpointing", False)]
+    assert bool(flagged) is enabled
+    assert model.config.use_cache is (not enabled)
+    assert model.generation_config.use_cache is True
 
 
 def test_example_losses_skips_unusable_examples(tiny_model, tiny_tokenizer, tiny_config):

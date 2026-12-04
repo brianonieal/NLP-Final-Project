@@ -35,6 +35,7 @@ class ModelConfig:
             "down_proj",
         ]
     )
+    gradient_checkpointing: bool = False
 
 
 @dataclass
@@ -122,6 +123,11 @@ class Config:
 
     def validate(self) -> None:
         """Raise ``ValueError`` when a setting cannot be run."""
+        if not isinstance(self.model.gradient_checkpointing, bool):
+            raise ValueError(
+                "model.gradient_checkpointing must be true or false, "
+                f"got {self.model.gradient_checkpointing!r}"
+            )
         if self.loss.divergence not in {"kl", "jsd"}:
             raise ValueError(f"loss.divergence must be 'kl' or 'jsd', got {self.loss.divergence!r}")
         if self.loss.gram_target not in {"base", "teacher"}:
