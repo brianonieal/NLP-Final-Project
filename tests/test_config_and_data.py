@@ -3,7 +3,7 @@
 
 import pytest
 
-from gram_sdpo.config import Config, apply_overrides, load_config
+from gram_sdpo.config import Config, ModelConfig, apply_overrides, load_config
 from gram_sdpo.data.data import (
     ANSWER_INSTRUCTION,
     DAPO_PREFIX,
@@ -28,6 +28,19 @@ def test_load_config_reads_values_and_keeps_defaults(tmp_path):
     assert config.loss.gram_weight == 0.5
     assert config.train.steps == 7
     assert config.model.name == Config().model.name
+
+
+def test_default_lora_targets_attention_and_mlp():
+    """By default LoRA wraps all four attention and all three MLP projections."""
+    assert set(ModelConfig().lora_target_modules) == {
+        "q_proj",
+        "k_proj",
+        "v_proj",
+        "o_proj",
+        "gate_proj",
+        "up_proj",
+        "down_proj",
+    }
 
 
 def test_load_config_rejects_unknown_keys(tmp_path):
