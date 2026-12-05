@@ -51,7 +51,7 @@ if [ "${THINKING}" = "true" ]; then
     PROBES="${RUNS}/probes_think.json"
 fi
 if [ "${DIVERGENCE}" != "kl" ]; then
-    SUFFIX="_${DIVERGENCE}"
+    SUFFIX="${SUFFIX}_${DIVERGENCE}"
 fi
 if [ "${SEED}" != "0" ]; then
     SUFFIX="${SUFFIX}_s${SEED}"
