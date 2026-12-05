@@ -2,7 +2,9 @@
 """Evaluation: Acc@k, response length, uncertainty words, and Gram distance.
 
 Run it with ``python -m gram_sdpo.evaluation.evaluate --config configs/<file>.yaml``.
-Each checkpoint gets one JSON file under ``<run folder>/eval``.
+Each checkpoint gets one JSON file under ``<run folder>/eval``. With
+``--drift-only`` the benchmarks are skipped and only the drift from the base
+model is measured on the probes; those files go to ``<run folder>/drift``.
 """
 
 from __future__ import annotations
@@ -32,6 +34,20 @@ from gram_sdpo.utils.logging_utils import configure_logging, get_logger
 logger = get_logger(__name__)
 
 
+def heldout_problems(config: Config) -> list[Problem]:
+    """Return the in-domain test split, which also supplies the probes.
+
+    Args:
+        config: The run configuration.
+
+    Returns:
+        The held-out problems from ``split_train_heldout``.
+    """
+    all_train = load_problems(config.data.train_dataset)
+    _, heldout = split_train_heldout(all_train, config.data.heldout_size, config.data.seed)
+    return heldout
+
+
 def benchmark_problems(config: Config) -> tuple[dict[str, list[Problem]], list[Problem]]:
     """Load the problems for every benchmark in the config.
 
@@ -43,8 +59,7 @@ def benchmark_problems(config: Config) -> tuple[dict[str, list[Problem]], list[P
         problems, cut to ``eval.max_problems`` when that is set. ``heldout``
         is the full in-domain test split, which also supplies the probes.
     """
-    all_train = load_problems(config.data.train_dataset)
-    _, heldout = split_train_heldout(all_train, config.data.heldout_size, config.data.seed)
+    heldout = heldout_problems(config)
     benchmarks: dict[str, list[Problem]] = {}
     for name in config.eval.benchmarks:
         problems = heldout if name == "heldout" else load_problems(name)
@@ -251,6 +266,12 @@ def main(argv: list[str] | None = None) -> None:
         action="store_true",
         help="Evaluate again even when a checkpoint already has a result file.",
     )
+    parser.add_argument(
+        "--drift-only",
+        action="store_true",
+        help="Skip the benchmarks and only measure drift from the base model on the "
+        "probes. Results go to <run>/drift instead of <run>/eval.",
+    )
     args = parser.parse_args(argv)
     config = load_config(args.config, args.override)
     run_dir = Path(config.train.output_dir)
@@ -260,10 +281,14 @@ def main(argv: list[str] | None = None) -> None:
     if None in folders[1:]:
         raise ValueError("'base' must be the first checkpoint, before any adapter is loaded.")
     model, tokenizer, _ = load_student(config.model)
-    benchmarks, heldout = benchmark_problems(config)
+    if args.drift_only:
+        # No benchmarks: evaluate_checkpoint then only measures drift on the probes.
+        benchmarks, heldout = {}, heldout_problems(config)
+    else:
+        benchmarks, heldout = benchmark_problems(config)
     probes = load_or_build_probes(model, tokenizer, config, heldout)
 
-    out_dir = run_dir / "eval"
+    out_dir = run_dir / ("drift" if args.drift_only else "eval")
     out_dir.mkdir(parents=True, exist_ok=True)
     for folder in folders:
         name = "base" if folder is None else folder.name
@@ -273,7 +298,7 @@ def main(argv: list[str] | None = None) -> None:
             continue
         if folder is not None:
             load_adapter_weights(model, folder)
-        logger.info("Evaluating %s", name)
+        logger.info("%s %s", "Measuring drift for" if args.drift_only else "Evaluating", name)
         results = evaluate_checkpoint(model, tokenizer, config, benchmarks, probes)
         results.update(
             run=run_dir.name,

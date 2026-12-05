@@ -44,6 +44,7 @@ python -m gram_sdpo.training.train --config configs/sdpo.yaml
 
 # 2. Evaluate. "base" scores the untrained model, "all" scores every checkpoint.
 python -m gram_sdpo.evaluation.evaluate --config configs/sdpo.yaml --checkpoints base all
+python -m gram_sdpo.evaluation.evaluate --config configs/sdpo.yaml --checkpoints all --drift-only  # drift only, no benchmarks
 
 # 3. Collect every run into runs/results.csv and runs/results.md.
 python -m gram_sdpo.analysis.report --runs runs
