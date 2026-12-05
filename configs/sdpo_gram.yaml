@@ -8,6 +8,10 @@
 model:
   name: Qwen/Qwen3-1.7B
   enable_thinking: true
+  lora_r: 32
+  lora_alpha: 64
+  lora_dropout: 0.0
+  lora_target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
 data:
   train_dataset: dapo-math-17k
   heldout_size: 200
@@ -16,7 +20,7 @@ rollout:
   max_new_tokens: 4096          # TEAM
   batch_size: 16
 loss:
-  divergence: kl                # the proposal's formula. Kim et al. used jsd.
+  divergence: jsd               # matches Kim et al. kl remains available via --override loss.divergence=kl
   top_k_logits: 100
   train_max_tokens: 2048        # TEAM
   solution_includes_thinking: true

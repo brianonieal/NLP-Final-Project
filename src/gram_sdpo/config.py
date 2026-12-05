@@ -21,12 +21,21 @@ class ModelConfig:
     name: str = "Qwen/Qwen3-1.7B"
     dtype: str = "auto"
     enable_thinking: bool = True
-    lora_r: int = 16
-    lora_alpha: int = 32
+    lora_r: int = 32
+    lora_alpha: int = 64
     lora_dropout: float = 0.0
     lora_target_modules: list[str] = field(
-        default_factory=lambda: ["q_proj", "k_proj", "v_proj", "o_proj"]
+        default_factory=lambda: [
+            "q_proj",
+            "k_proj",
+            "v_proj",
+            "o_proj",
+            "gate_proj",
+            "up_proj",
+            "down_proj",
+        ]
     )
+    gradient_checkpointing: bool = False
 
 
 @dataclass
@@ -74,7 +83,7 @@ class InferenceConfig:
 class LossConfig:
     """The SDPO loss and the two regularizers compared in the proposal."""
 
-    divergence: str = "kl"
+    divergence: str = "jsd"
     top_k_logits: int | None = 100
     train_max_tokens: int = 2048
     solution_includes_thinking: bool = True
@@ -96,6 +105,7 @@ class TrainConfig:
     warmup_steps: int = 10
     grad_clip: float = 1.0
     save_every: int = 20
+    keep_all_trainer_states: bool = False
     output_dir: str = "runs/sdpo"
     seed: int = 0
 
@@ -134,6 +144,11 @@ class Config:
 
     def validate(self) -> None:
         """Raise ``ValueError`` when a setting cannot be run."""
+        if not isinstance(self.model.gradient_checkpointing, bool):
+            raise ValueError(
+                "model.gradient_checkpointing must be true or false, "
+                f"got {self.model.gradient_checkpointing!r}"
+            )
         if self.loss.divergence not in {"kl", "jsd"}:
             raise ValueError(f"loss.divergence must be 'kl' or 'jsd', got {self.loss.divergence!r}")
         if self.inference.engine not in {"hf", "vllm"}:

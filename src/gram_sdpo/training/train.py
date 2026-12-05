@@ -176,6 +176,59 @@ def latest_checkpoint(run_dir: Path) -> Path | None:
     return candidates[-1] if candidates else None
 
 
+def save_checkpoint(
+    checkpoint: Path,
+    model: Any,
+    optimizer: torch.optim.Optimizer,
+    scheduler: Any,
+    step: int,
+    keep_all_trainer_states: bool = False,
+) -> list[Path]:
+    """Save the adapter and trainer state, then drop older trainer states.
+
+    The optimizer state is about twice the adapter's size, so by default only
+    the newest checkpoint keeps it. Older checkpoints keep their adapters,
+    which is all evaluation needs. The new trainer state is written in full
+    (to a temporary name, then renamed) before anything is deleted, so a crash
+    during a save always leaves at least one checkpoint that can be resumed.
+
+    On Google Drive, deleted files go to the Drive trash and still count
+    toward the quota until the trash is emptied.
+
+    Args:
+        checkpoint: The new ``step-*`` folder.
+        model: The PEFT student, whose adapter is saved.
+        optimizer: The optimizer, saved for resuming.
+        scheduler: The learning rate scheduler, saved for resuming.
+        step: The step just finished.
+        keep_all_trainer_states: Keep the trainer state in every checkpoint.
+
+    Returns:
+        The trainer state files that were deleted.
+    """
+    model.save_pretrained(str(checkpoint))
+    partial = checkpoint / f"{TRAINER_STATE_FILE}.tmp"
+    torch.save(
+        {"step": step, "optimizer": optimizer.state_dict(), "scheduler": scheduler.state_dict()},
+        partial,
+    )
+    partial.replace(checkpoint / TRAINER_STATE_FILE)
+    logger.info("Saved adapter and trainer state to %s", checkpoint)
+    if keep_all_trainer_states:
+        return []
+    removed = []
+    for folder in sorted(checkpoint.parent.glob("step-*")):
+        state_file = folder / TRAINER_STATE_FILE
+        if folder.name < checkpoint.name and state_file.exists():
+            state_file.unlink()
+            removed.append(state_file)
+    logger.info(
+        "Removed older trainer states: %s",
+        ", ".join(str(path) for path in removed) if removed else "none",
+    )
+    return removed
+
+
 def train(
     config: Config,
     score_fn: ScoreFn = is_correct,
@@ -202,7 +255,9 @@ def train(
 
     Returns:
         The run folder. It holds ``config.yaml``, ``train_log.jsonl``, and a
-        ``checkpoints`` folder with one adapter per saved step.
+        ``checkpoints`` folder with one adapter per saved step. Only the
+        newest checkpoint keeps ``trainer_state.pt`` unless
+        ``train.keep_all_trainer_states`` is set (see ``save_checkpoint``).
     """
     run_dir = Path(config.train.output_dir)
     run_dir.mkdir(parents=True, exist_ok=True)
@@ -271,17 +326,14 @@ def train(
                 metrics.get("loss_total", float("nan")),
             )
             if step % config.train.save_every == 0 or step == config.train.steps:
-                checkpoint = run_dir / "checkpoints" / f"step-{step:05d}"
-                model.save_pretrained(str(checkpoint))
-                torch.save(
-                    {
-                        "step": step,
-                        "optimizer": optimizer.state_dict(),
-                        "scheduler": scheduler.state_dict(),
-                    },
-                    checkpoint / TRAINER_STATE_FILE,
+                save_checkpoint(
+                    run_dir / "checkpoints" / f"step-{step:05d}",
+                    model,
+                    optimizer,
+                    scheduler,
+                    step,
+                    config.train.keep_all_trainer_states,
                 )
-                logger.info("Saved adapter and trainer state to %s", checkpoint)
     return run_dir
 
 
