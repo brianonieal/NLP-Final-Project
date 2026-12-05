@@ -1,12 +1,16 @@
 # GenAI disclosure: Claude (Anthropic) generated this file. Brian Onieal reviewed it.
-"""Tests for the SDPO divergence, the Gram loss, and token sampling."""
+"""Tests for the SDPO divergence, the Gram loss, CKA, and token sampling."""
+
+import itertools
 
 import pytest
 import torch
 
 from gram_sdpo.objectives.losses import (
+    _unbiased_hsic,
     gram_loss,
     gram_matrix,
+    linear_cka,
     sample_token_indices,
     token_divergence,
 )
@@ -123,3 +127,81 @@ def test_sample_token_indices_is_sorted_unique_and_reproducible():
     assert first.tolist() == second.tolist()
     assert first.tolist() == sorted(set(first.tolist()))
     assert len(first) == 10
+
+
+def _hsic_by_definition(kx, ky):
+    """Song et al. (2012) unbiased HSIC written out as sums over distinct indices."""
+    n = kx.shape[0]
+    pairs = sum(kx[i, j] * ky[i, j] for i, j in itertools.permutations(range(n), 2))
+    quads = sum(kx[i, j] * ky[q, r] for i, j, q, r in itertools.permutations(range(n), 4))
+    triples = sum(kx[i, j] * ky[i, q] for i, j, q in itertools.permutations(range(n), 3))
+    return (
+        pairs / (n * (n - 1))
+        + quads / (n * (n - 1) * (n - 2) * (n - 3))
+        - 2 * triples / (n * (n - 1) * (n - 2))
+    )
+
+
+def test_unbiased_hsic_matches_its_definition():
+    """The closed form equals the U-statistic summed over distinct indices."""
+    generator = torch.Generator().manual_seed(0)
+    x = torch.randn(7, 3, generator=generator, dtype=torch.float64)
+    y = torch.randn(7, 4, generator=generator, dtype=torch.float64)
+    kx, ky = x @ x.T, y @ y.T
+    assert _unbiased_hsic(kx, ky).item() == pytest.approx(
+        float(_hsic_by_definition(kx, ky)), rel=1e-9
+    )
+
+
+def test_cka_is_one_for_the_same_geometry():
+    """Rotation, uniform scaling, and a shift of every token leave CKA at 1."""
+    generator = torch.Generator().manual_seed(0)
+    hidden = torch.randn(64, 32, generator=generator)
+    rotation, _ = torch.linalg.qr(torch.randn(32, 32, generator=generator))
+    moved = 3.0 * hidden @ rotation + torch.randn(32, generator=generator)
+    assert linear_cka(hidden, hidden).item() == pytest.approx(1.0, abs=1e-9)
+    assert linear_cka(moved, hidden).item() == pytest.approx(1.0, abs=1e-6)
+
+
+def test_cka_is_symmetric_and_returns_float64():
+    """Swapping the inputs gives the same value, computed in double precision."""
+    generator = torch.Generator().manual_seed(0)
+    x, y = torch.randn(32, 16, generator=generator), torch.randn(32, 8, generator=generator)
+    value = linear_cka(x, y)
+    assert value.dtype == torch.float64
+    assert value.item() == pytest.approx(linear_cka(y, x).item(), abs=1e-12)
+
+
+def test_cka_is_near_zero_for_unrelated_wide_representations():
+    """With fewer tokens than features, the debiased estimate stays near 0.
+
+    The usual (biased) estimator gives about 0.9 here, which is why it is not used.
+    """
+    generator = torch.Generator().manual_seed(0)
+    x = torch.randn(256, 2048, generator=generator)
+    y = torch.randn(256, 2048, generator=generator)
+    assert abs(linear_cka(x, y).item()) < 0.05
+
+
+def test_cka_falls_as_the_representations_drift():
+    """More independent noise per token means lower CKA."""
+    generator = torch.Generator().manual_seed(0)
+    hidden = torch.randn(128, 64, generator=generator)
+    noise = torch.randn(128, 64, generator=generator)
+    values = [linear_cka(hidden, hidden + scale * noise).item() for scale in (0.1, 0.5, 2.0)]
+    assert values[0] > values[1] > values[2]
+
+
+def test_cka_carries_no_gradient():
+    """CKA is a measurement, so it never builds a graph."""
+    x = torch.randn(16, 8, requires_grad=True)
+    assert not linear_cka(x, x.detach() + 1).requires_grad
+
+
+def test_cka_is_nan_without_variation_and_rejects_bad_inputs():
+    """Constant features give NaN; too few or mismatched tokens are errors."""
+    assert torch.isnan(linear_cka(torch.ones(8, 4), torch.randn(8, 4)))
+    with pytest.raises(ValueError, match="at least 4"):
+        linear_cka(torch.randn(3, 4), torch.randn(3, 4))
+    with pytest.raises(ValueError, match="same tokens"):
+        linear_cka(torch.randn(8, 4), torch.randn(9, 4))
