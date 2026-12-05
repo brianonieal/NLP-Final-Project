@@ -2,7 +2,9 @@
 """End-to-end tests on a tiny random model: sampling, losses, training, evaluation."""
 
 import json
+import logging
 import random
+from pathlib import Path
 
 import pytest
 import torch
@@ -15,7 +17,13 @@ from gram_sdpo.evaluation.evaluate import (
     evaluate_checkpoint,
     load_or_build_probes,
 )
-from gram_sdpo.modeling.modeling import base_model, load_adapter_weights, resolve_dtype
+from gram_sdpo.modeling.modeling import (
+    base_model,
+    enable_gradient_checkpointing,
+    load_adapter_weights,
+    load_student,
+    resolve_dtype,
+)
 from gram_sdpo.modeling.rollout import Rollout, sample_responses, trim_at_end_token
 from gram_sdpo.objectives.sdpo import (
     choose_solution,
@@ -24,7 +32,7 @@ from gram_sdpo.objectives.sdpo import (
     gram_distance,
 )
 from gram_sdpo.training import train as train_module
-from gram_sdpo.training.train import latest_checkpoint, train
+from gram_sdpo.training.train import TRAINER_STATE_FILE, latest_checkpoint, train
 
 
 def always_correct(response: str, truth: str) -> bool:
@@ -166,6 +174,111 @@ def test_losses_are_finite_and_train_only_the_adapters(
     assert with_gradient and all("lora_" in name for name in with_gradient)
 
 
+def count_checkpointed_calls(model) -> list[int]:
+    """Wrap every layer's checkpoint function so each call adds one to the counter."""
+    calls = [0]
+    for module in model.modules():
+        if getattr(module, "gradient_checkpointing", False):
+            original = module._gradient_checkpointing_func
+
+            def counted(*args, _original=original, **kwargs):
+                """Count the call, then checkpoint as before."""
+                calls[0] += 1
+                return _original(*args, **kwargs)
+
+            module._gradient_checkpointing_func = counted
+    return calls
+
+
+def test_gradient_checkpointing_keeps_the_loss_and_gradients(
+    tiny_model, tiny_tokenizer, tiny_config
+):
+    """With checkpointing on, every loss term and every LoRA gradient is unchanged."""
+    perturb_adapters(tiny_model)
+    tiny_model.train()
+    tiny_config.loss.gram_weight = 1.0
+    tiny_config.loss.kl_weight = 1.0
+    args = (tiny_model, tiny_tokenizer, tiny_config, "What is 1 + 2?", [10, 11, 12, 13, 14], "abc")
+
+    def losses_and_gradients():
+        """Run one example forward and backward, returning losses and LoRA gradients."""
+        tiny_model.zero_grad(set_to_none=True)
+        losses = example_losses(*args)
+        losses["total"].backward()
+        grads = {n: p.grad.clone() for n, p in tiny_model.named_parameters() if "lora_" in n}
+        return {k: v.detach() for k, v in losses.items()}, grads
+
+    losses_off, grads_off = losses_and_gradients()
+    enable_gradient_checkpointing(tiny_model)
+    calls = count_checkpointed_calls(tiny_model)
+    losses_on, grads_on = losses_and_gradients()
+
+    assert calls[0] > 0, "checkpointing never ran, so the comparison proves nothing"
+    assert losses_on.keys() == losses_off.keys()
+    for key in losses_off:
+        assert torch.allclose(losses_on[key], losses_off[key]), key
+    assert grads_on.keys() == grads_off.keys() and grads_off
+    for name in grads_off:
+        assert torch.allclose(grads_on[name], grads_off[name]), name
+
+
+def test_sampling_is_unaffected_by_gradient_checkpointing(tiny_model, tiny_tokenizer):
+    """Sampling runs in eval mode, so no layer is checkpointed and the KV cache stays on."""
+    perturb_adapters(tiny_model)
+    tiny_model.train()
+
+    def sample():
+        """Draw a fixed-seed batch of rollouts and return their token ids."""
+        torch.manual_seed(0)
+        groups = sample_responses(tiny_model, tiny_tokenizer, ["ab", "abc"], 2, max_new_tokens=6)
+        return [[rollout.token_ids for rollout in group] for group in groups]
+
+    before = sample()
+    enable_gradient_checkpointing(tiny_model)
+    calls = count_checkpointed_calls(tiny_model)
+    step_lengths = []
+
+    def record_step_length(module, args, kwargs):
+        """Record how many new tokens each forward pass of the transformer receives."""
+        input_ids = args[0] if args else kwargs["input_ids"]
+        step_lengths.append(input_ids.shape[1])
+
+    hook = tiny_model.get_base_model().transformer.register_forward_pre_hook(
+        record_step_length, with_kwargs=True
+    )
+    try:
+        after = sample()
+    finally:
+        hook.remove()
+
+    assert after == before
+    assert calls[0] == 0
+    assert step_lengths[0] > 1 and set(step_lengths[1:]) == {1}, "generate() lost its KV cache"
+    assert tiny_model.training
+
+
+@pytest.mark.parametrize("enabled", [False, True])
+def test_load_student_turns_on_gradient_checkpointing_only_when_asked(
+    tiny_tokenizer, tiny_config, tmp_path, enabled
+):
+    """load_student checkpoints layers and turns off the model's cache only with the flag on."""
+    from transformers import GPT2Config, GPT2LMHeadModel
+
+    model_dir = tmp_path / "tiny"
+    GPT2LMHeadModel(
+        GPT2Config(vocab_size=len(tiny_tokenizer), n_positions=64, n_embd=32, n_layer=2, n_head=2)
+    ).save_pretrained(model_dir)
+    tiny_tokenizer.save_pretrained(model_dir)
+    tiny_config.model.name = str(model_dir)
+    tiny_config.model.gradient_checkpointing = enabled
+
+    model, _, _ = load_student(tiny_config.model)
+    flagged = [m for m in model.modules() if getattr(m, "gradient_checkpointing", False)]
+    assert bool(flagged) is enabled
+    assert model.config.use_cache is (not enabled)
+    assert model.generation_config.use_cache is True
+
+
 def test_example_losses_skips_unusable_examples(tiny_model, tiny_tokenizer, tiny_config):
     """A one-token response or an input past the context limit returns None."""
     assert example_losses(tiny_model, tiny_tokenizer, tiny_config, "q", [10], "abc") is None
@@ -240,6 +353,92 @@ def test_training_resumes_from_the_newest_checkpoint(tiny_model, tiny_tokenizer,
     steps = [json.loads(x)["step"] for x in (run_dir / "train_log.jsonl").read_text().splitlines()]
     assert steps == [1, 2, 3]
     assert latest_checkpoint(run_dir).name == "step-00003"
+
+
+def trainer_state_steps(run_dir) -> list[str]:
+    """Names of the checkpoint folders that still hold a trainer state file."""
+    folders = sorted((run_dir / "checkpoints").glob("step-*"))
+    return [folder.name for folder in folders if (folder / TRAINER_STATE_FILE).exists()]
+
+
+class MessageCollector(logging.Handler):
+    """A log handler that keeps every message it receives."""
+
+    def __init__(self) -> None:
+        """Start with no messages."""
+        super().__init__(level=logging.INFO)
+        self.messages: list[str] = []
+
+    def emit(self, record: logging.LogRecord) -> None:
+        """Keep the formatted message."""
+        self.messages.append(record.getMessage())
+
+
+def test_only_the_newest_checkpoint_keeps_its_trainer_state(
+    tiny_model, tiny_tokenizer, tiny_config
+):
+    """Three saves leave one trainer state, every adapter, and a run that still resumes."""
+    tiny_config.train.steps = 3
+    problems = toy_problems(8)
+    train_logger = train_module.logger
+    collector, old_level = MessageCollector(), train_logger.level
+    train_logger.addHandler(collector)
+    train_logger.setLevel(logging.INFO)
+    try:
+        run_dir = train(tiny_config, always_correct, tiny_model, tiny_tokenizer, problems)
+    finally:
+        train_logger.removeHandler(collector)
+        train_logger.setLevel(old_level)
+
+    folders = sorted((run_dir / "checkpoints").glob("step-*"))
+    assert [f.name for f in folders] == ["step-00001", "step-00002", "step-00003"]
+    assert all((f / "adapter_model.safetensors").exists() for f in folders)
+    assert trainer_state_steps(run_dir) == ["step-00003"]
+    assert not list(run_dir.glob("checkpoints/*/*.tmp"))
+    removals = [m for m in collector.messages if m.startswith("Removed older trainer")]
+    assert len(removals) == 3
+    assert removals[0].endswith("none")
+    assert "step-00001" in removals[1] and "step-00002" in removals[2]
+
+    tiny_config.train.steps = 4
+    train(tiny_config, always_correct, tiny_model, tiny_tokenizer, problems, resume=True)
+    steps = [json.loads(x)["step"] for x in (run_dir / "train_log.jsonl").read_text().splitlines()]
+    assert steps == [1, 2, 3, 4]
+    assert trainer_state_steps(run_dir) == ["step-00004"]
+    assert len(list((run_dir / "checkpoints").glob("step-*/adapter_model.safetensors"))) == 4
+
+
+def test_keep_all_trainer_states_keeps_every_one(tiny_model, tiny_tokenizer, tiny_config):
+    """With the flag on, no trainer state is deleted."""
+    tiny_config.train.steps = 3
+    tiny_config.train.keep_all_trainer_states = True
+    run_dir = train(tiny_config, always_correct, tiny_model, tiny_tokenizer, toy_problems(8))
+    assert trainer_state_steps(run_dir) == ["step-00001", "step-00002", "step-00003"]
+
+
+def test_a_crash_while_saving_leaves_the_older_trainer_state(
+    tiny_model, tiny_tokenizer, tiny_config, monkeypatch
+):
+    """If the trainer state write dies after the adapter is saved, the older state survives."""
+    real_save = torch.save
+
+    def crash_on_second_save(obj, path, *args, **kwargs):
+        """Leave a truncated file for step 2's trainer state, then fail like a killed process."""
+        if "step-00002" in str(path):
+            Path(path).write_bytes(b"truncated")
+            raise RuntimeError("simulated crash")
+        return real_save(obj, path, *args, **kwargs)
+
+    monkeypatch.setattr(train_module.torch, "save", crash_on_second_save)
+    with pytest.raises(RuntimeError, match="simulated crash"):
+        train(tiny_config, always_correct, tiny_model, tiny_tokenizer, toy_problems(8))
+
+    run_dir = Path(tiny_config.train.output_dir)
+    newer = run_dir / "checkpoints" / "step-00002"
+    assert (newer / "adapter_model.safetensors").exists()
+    assert not (newer / TRAINER_STATE_FILE).exists()
+    assert trainer_state_steps(run_dir) == ["step-00001"]
+    assert latest_checkpoint(run_dir).name == "step-00001"
 
 
 def test_resume_with_no_checkpoint_starts_from_step_one(tiny_model, tiny_tokenizer, tiny_config):

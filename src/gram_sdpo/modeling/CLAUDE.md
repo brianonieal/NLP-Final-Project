@@ -4,7 +4,7 @@ Loading the model and sampling from it. Imports only `config` and `utils`.
 
 | File | Contents |
 | --- | --- |
-| `modeling.py` | `load_student`, `attach_lora`, `load_adapter_weights`, `base_model`, `prepare_tokenizer`, `resolve_dtype`, `pick_device`, `release_gpu_cache` |
+| `modeling.py` | `load_student`, `attach_lora`, `enable_gradient_checkpointing`, `load_adapter_weights`, `base_model`, `prepare_tokenizer`, `resolve_dtype`, `pick_device`, `release_gpu_cache` |
 | `rollout.py` | `Rollout`, `sample_responses`, `end_token_ids`, `trim_at_end_token` |
 
 ## Key idea: one set of weights, three roles
@@ -27,5 +27,8 @@ Don't load a second model copy.
   only at batch size 1. It restores the model's training mode afterwards.
 - A `Rollout` keeps the end-of-turn token. `finished=False` means the token limit
   cut the response off.
+- `model.gradient_checkpointing: true` checkpoints only in training mode with
+  gradients on, so sampling (eval mode) and the `base_model()` passes are unaffected,
+  and `generate()` keeps its KV cache. Loss and gradients match the flag off.
 - `transformers` and `peft` are imported inside functions.
 - Call `release_gpu_cache()` after sampling and before the training forward passes.

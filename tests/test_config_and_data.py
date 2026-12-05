@@ -1,9 +1,11 @@
 # GenAI disclosure: Claude (Anthropic) generated this file. Brian Onieal reviewed it.
 """Tests for configuration loading, datasets, and prompts."""
 
+from pathlib import Path
+
 import pytest
 
-from gram_sdpo.config import Config, apply_overrides, load_config
+from gram_sdpo.config import Config, ModelConfig, apply_overrides, load_config
 from gram_sdpo.data.data import (
     ANSWER_INSTRUCTION,
     DAPO_PREFIX,
@@ -19,6 +21,8 @@ from gram_sdpo.data.data import (
     toy_problems,
 )
 
+CONFIG_DIR = Path(__file__).resolve().parents[1] / "configs"
+
 
 def test_load_config_reads_values_and_keeps_defaults(tmp_path):
     """Listed keys are applied and the rest keep their defaults."""
@@ -28,6 +32,37 @@ def test_load_config_reads_values_and_keeps_defaults(tmp_path):
     assert config.loss.gram_weight == 0.5
     assert config.train.steps == 7
     assert config.model.name == Config().model.name
+
+
+def test_default_lora_targets_attention_and_mlp():
+    """By default LoRA wraps all four attention and all three MLP projections."""
+    assert set(ModelConfig().lora_target_modules) == {
+        "q_proj",
+        "k_proj",
+        "v_proj",
+        "o_proj",
+        "gate_proj",
+        "up_proj",
+        "down_proj",
+    }
+
+
+@pytest.mark.parametrize("name", ["sdpo", "sdpo_kl", "sdpo_gram", "colab_timing"])
+def test_experiment_configs_use_jsd_and_rank_32_lora(name):
+    """Each experiment config trains with JSD and rank-32 LoRA on attention and MLP."""
+    config = load_config(CONFIG_DIR / f"{name}.yaml")
+    assert config.loss.divergence == "jsd"
+    assert config.model.lora_r == 32
+    assert config.model.lora_alpha == 64
+    assert set(config.model.lora_target_modules) == {
+        "q_proj",
+        "k_proj",
+        "v_proj",
+        "o_proj",
+        "gate_proj",
+        "up_proj",
+        "down_proj",
+    }
 
 
 def test_load_config_rejects_unknown_keys(tmp_path):
@@ -57,7 +92,13 @@ def test_override_without_equals_is_rejected():
 
 
 @pytest.mark.parametrize(
-    "override", ["loss.divergence=mse", "loss.gram_target=student", "loss.gram_weight=-1"]
+    "override",
+    [
+        "loss.divergence=mse",
+        "loss.gram_target=student",
+        "loss.gram_weight=-1",
+        "model.gradient_checkpointing=1",
+    ],
 )
 def test_invalid_settings_are_rejected(tmp_path, override):
     """Settings that cannot be run fail at load time."""
