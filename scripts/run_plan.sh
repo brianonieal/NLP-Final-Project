@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # GenAI disclosure: Claude (Anthropic) generated this file. Brian Onieal reviewed it.
 #
-# Runs one piece of the experiment plan on a single-GPU Linux machine.
-# Every piece can be rerun: training resumes from its last checkpoint and
-# evaluation skips checkpoints that already have results.
+# Runs one piece of the experiment plan on a Linux GPU machine.
+# Every piece can be rerun: training resumes from its last checkpoint,
+# evaluation skips checkpoints that already have results, and a benchmark
+# whose samples were saved completely is not sampled again.
 #
 #   bash scripts/run_plan.sh prepare         copy the saved probes and download the model
 #   bash scripts/run_plan.sh timing          one step with thinking on, one with it off
@@ -13,6 +14,13 @@
 #   bash scripts/run_plan.sh sdpo_gram 1.0   Experiment 2: Gram anchoring at weight 1.0
 #   bash scripts/run_plan.sh report          one table for every run
 #
+# Thinking-on runs: export THINKING=true ENGINE=vllm DIVERGENCE=jsd first.
+# Run "base" first and alone: it samples and saves ${RUNS}/probes_think.json,
+# which every later evaluation reuses. Then start the other pieces in
+# parallel, one process per GPU, each with its own CUDA_VISIBLE_DEVICES=0..3.
+# Afterwards, python -m gram_sdpo.analysis.budget_curve --run <run folder>
+# --checkpoint base shows Acc@k at shorter response limits.
+#
 # Settings come from environment variables:
 #   RUNS=runs            where runs are written
 #   SEED=0               training and sampling seed. Any other value adds
@@ -20,17 +28,24 @@
 #                        never overwrites an earlier run.
 #   DIVERGENCE=kl        divergence in the SDPO loss, kl or jsd. jsd adds
 #                        "_jsd" to the run folder names.
-#   THINKING=false       Qwen3 thinking mode for the real runs. true adds
-#                        "_think" to the run folder names.
+#   THINKING=false       Qwen3 thinking mode for the real runs, true or false.
+#                        true adds "_think" to the run folder names.
 #   ENGINE=hf            what samples responses: hf (Hugging Face generate)
 #                        or vllm. Use vllm with thinking on.
-#   VLLM_MEM=0.5         share of GPU memory vLLM takes while it samples
 #   ROLLOUT_TOKENS       response limit while training (config value if unset)
-#   EVAL_TOKENS          response limit while evaluating (config value if unset)
 #   TRAIN_TOKENS         response tokens the loss sees (config value if unset)
 #   ROLLOUT_BATCH=8      prompts per sampling call during training (hf only)
 #   EVAL_BATCH=2         prompts per sampling call during evaluation (hf only)
 #   SDPO_CHECKPOINTS     which checkpoints the sdpo piece evaluates
+# Training only:
+#   VLLM_MEM=0.5         share of GPU memory vLLM takes while training samples
+# Evaluation only (never passed to training):
+#   EVAL_TOKENS          response limit while evaluating. 32768 when
+#                        THINKING=true, otherwise the config value. An
+#                        existing result made with another limit stops the
+#                        evaluation with an error.
+#   EVAL_VLLM_MEM=0.85   share of GPU memory vLLM takes while evaluating
+#   EVAL_K               samples per problem (config value if unset)
 #
 # Gram distance is measured on fixed probe responses from the base model.
 # Thinking-off runs use ${RUNS}/probes.json, copied from results/probes.json
@@ -44,6 +59,14 @@ SEED="${SEED:-0}"
 DIVERGENCE="${DIVERGENCE:-kl}"
 THINKING="${THINKING:-false}"
 ENGINE="${ENGINE:-hf}"
+if [ "${THINKING}" != "true" ] && [ "${THINKING}" != "false" ]; then
+    echo "THINKING must be exactly true or false, not '${THINKING}'." >&2
+    exit 1
+fi
+if [ "${DIVERGENCE}" != "kl" ] && [ "${DIVERGENCE}" != "jsd" ]; then
+    echo "DIVERGENCE must be kl or jsd, not '${DIVERGENCE}'." >&2
+    exit 1
+fi
 SUFFIX=""
 PROBES="${RUNS}/probes.json"
 if [ "${THINKING}" = "true" ]; then
@@ -59,10 +82,17 @@ fi
 SHARED="rollout.batch_size=${ROLLOUT_BATCH:-8} eval.batch_size=${EVAL_BATCH:-2} \
 train.save_every=5 train.seed=${SEED} eval.probe_file=${PROBES} \
 model.enable_thinking=${THINKING} loss.divergence=${DIVERGENCE} \
-inference.engine=${ENGINE} inference.gpu_memory_utilization=${VLLM_MEM:-0.5}"
+inference.engine=${ENGINE}"
 if [ -n "${ROLLOUT_TOKENS:-}" ]; then SHARED="${SHARED} rollout.max_new_tokens=${ROLLOUT_TOKENS}"; fi
-if [ -n "${EVAL_TOKENS:-}" ]; then SHARED="${SHARED} eval.max_new_tokens=${EVAL_TOKENS}"; fi
 if [ -n "${TRAIN_TOKENS:-}" ]; then SHARED="${SHARED} loss.train_max_tokens=${TRAIN_TOKENS}"; fi
+# Training keeps the config's response limits and a smaller vLLM share,
+# because the training model shares the GPU with vLLM.
+TRAIN_ONLY="inference.gpu_memory_utilization=${VLLM_MEM:-0.5}"
+# Evaluation gets a longer response limit and most of the GPU for vLLM.
+if [ "${THINKING}" = "true" ]; then EVAL_TOKENS="${EVAL_TOKENS:-32768}"; fi
+EVAL_ONLY="inference.gpu_memory_utilization=${EVAL_VLLM_MEM:-0.85}"
+if [ -n "${EVAL_TOKENS:-}" ]; then EVAL_ONLY="${EVAL_ONLY} eval.max_new_tokens=${EVAL_TOKENS}"; fi
+if [ -n "${EVAL_K:-}" ]; then EVAL_ONLY="${EVAL_ONLY} eval.samples_per_problem=${EVAL_K}"; fi
 
 ensure_probes() {
     # Reuse the saved probes so every run is measured on the same text. The
@@ -84,8 +114,8 @@ train_and_eval() {
     # $1 config, $2 run name, $3 checkpoints to evaluate, $4 extra overrides
     ensure_probes
     local settings="--override ${SHARED} train.output_dir=${RUNS}/$2${SUFFIX} ${4:-}"
-    python -m gram_sdpo.training.train --config "$1" --resume ${settings}
-    python -m gram_sdpo.evaluation.evaluate --config "$1" --checkpoints $3 ${settings}
+    python -m gram_sdpo.training.train --config "$1" --resume ${settings} ${TRAIN_ONLY}
+    python -m gram_sdpo.evaluation.evaluate --config "$1" --checkpoints $3 ${settings} ${EVAL_ONLY}
 }
 
 case "${1:-}" in
@@ -98,13 +128,13 @@ case "${1:-}" in
         # The base model for this seed, saved in the sdpo run folder.
         ensure_probes
         python -m gram_sdpo.evaluation.evaluate --config configs/sdpo.yaml --checkpoints base \
-            --override ${SHARED} "train.output_dir=${RUNS}/sdpo${SUFFIX}"
+            --override ${SHARED} ${EVAL_ONLY} "train.output_dir=${RUNS}/sdpo${SUFFIX}"
         ;;
     timing)
         for mode in true false; do
             name="timing_${ENGINE}_thinking_$([ "${mode}" = true ] && echo on || echo off)"
             python -m gram_sdpo.training.train --config configs/colab_timing.yaml --override \
-                ${SHARED} "model.enable_thinking=${mode}" "train.output_dir=${RUNS}/${name}"
+                ${SHARED} ${TRAIN_ONLY} "model.enable_thinking=${mode}" "train.output_dir=${RUNS}/${name}"
         done
         python -m gram_sdpo.analysis.timing --runs "${RUNS}" --plan configs/sdpo.yaml
         ;;
@@ -126,7 +156,7 @@ case "${1:-}" in
         cat "${RUNS}/results.md"
         ;;
     *)
-        sed -n '4,29p' "$0"
+        sed -n '4,48p' "$0"
         exit 1
         ;;
 esac

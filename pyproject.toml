@@ -32,6 +32,7 @@ gram-sdpo-train = "gram_sdpo.training.train:main"
 gram-sdpo-eval = "gram_sdpo.evaluation.evaluate:main"
 gram-sdpo-report = "gram_sdpo.analysis.report:main"
 gram-sdpo-timing = "gram_sdpo.analysis.timing:main"
+gram-sdpo-budget-curve = "gram_sdpo.analysis.budget_curve:main"
 
 [project.optional-dependencies]
 dev = ["pytest", "ruff"]
