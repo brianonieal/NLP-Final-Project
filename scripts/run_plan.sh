@@ -12,6 +12,13 @@
 #   bash scripts/run_plan.sh sdpo            Experiment 1 and the SDPO row of Experiment 2
 #   bash scripts/run_plan.sh sdpo_kl         Experiment 2: KL penalty baseline
 #   bash scripts/run_plan.sh sdpo_gram 1.0   Experiment 2: Gram anchoring at weight 1.0
+#   bash scripts/run_plan.sh sdpo_gram 1.0 14
+#                                            the same, anchoring hidden state 14 only
+#                                            (run "sdpo_gram_w1.0_l14", loss.gram_layers=[14])
+#   bash scripts/run_plan.sh inspect         raw vs input_norm features of the base model at
+#                                            a few layers; run after base has written the
+#                                            probes, on any free GPU, ~7 GB. Output also goes
+#                                            to ${RUNS}/inspect_layers<suffix>.txt
 #   bash scripts/run_plan.sh report          one table for every run
 #
 # Thinking-on runs: export THINKING=true ENGINE=vllm DIVERGENCE=jsd first.
@@ -46,6 +53,8 @@
 #                        evaluation with an error.
 #   EVAL_VLLM_MEM=0.85   share of GPU memory vLLM takes while evaluating
 #   EVAL_K               samples per problem (config value if unset)
+# Inspect only:
+#   INSPECT_PROBES=8     how many probes inspect_layers.py reads
 #
 # Gram distance is measured on fixed probe responses from the base model.
 # Thinking-off runs use ${RUNS}/probes.json, copied from results/probes.json
@@ -53,6 +62,10 @@
 # thinking off, so thinking-on runs use ${RUNS}/probes_think.json instead,
 # which the first thinking-on evaluation samples and saves.
 set -euo pipefail
+# Overrides are passed as unquoted, word-split strings, and some contain
+# brackets (loss.gram_layers=[14]). Turn off pathname expansion so a file
+# whose name matches never replaces them.
+set -f
 
 RUNS="${RUNS:-runs}"
 SEED="${SEED:-0}"
@@ -149,14 +162,36 @@ case "${1:-}" in
         ;;
     sdpo_gram)
         weight="${2:?give the Gram weight, for example: sdpo_gram 1.0}"
-        train_and_eval configs/sdpo_gram.yaml "sdpo_gram_w${weight}" final "loss.gram_weight=${weight}"
+        if [ -z "${3:-}" ]; then
+            train_and_eval configs/sdpo_gram.yaml "sdpo_gram_w${weight}" final "loss.gram_weight=${weight}"
+        else
+            layer="$3"
+            if ! [[ "${layer}" =~ ^-?[0-9]+$ ]]; then
+                echo "The Gram layer must be an integer hidden-state index, not '${layer}'." >&2
+                exit 1
+            fi
+            train_and_eval configs/sdpo_gram.yaml "sdpo_gram_w${weight}_l${layer}" final \
+                "loss.gram_weight=${weight} loss.gram_layers=[${layer}]"
+        fi
+        ;;
+    inspect)
+        ensure_probes
+        if [ ! -f "${PROBES}" ]; then
+            echo "No probe file at ${PROBES}. Start \"base\" first: it writes the probes" \
+                "within minutes of starting, before any benchmark." >&2
+            exit 1
+        fi
+        python scripts/inspect_layers.py --config configs/sdpo.yaml --probe-file "${PROBES}" \
+            --probes "${INSPECT_PROBES:-8}" --layers 3 7 14 21 27 28 \
+            --override "model.enable_thinking=${THINKING}" \
+            | tee "${RUNS}/inspect_layers${SUFFIX}.txt"
         ;;
     report)
         python -m gram_sdpo.analysis.report --runs "${RUNS}"
         cat "${RUNS}/results.md"
         ;;
     *)
-        sed -n '4,48p' "$0"
+        sed -n '4,63p' "$0"
         exit 1
         ;;
 esac

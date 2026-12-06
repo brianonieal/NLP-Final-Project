@@ -151,6 +151,28 @@ def load_adapter_weights(model: Any, adapter_dir: str | Path) -> None:
     logger.info("Loaded adapter weights from %s", adapter_dir)
 
 
+def decoder_layers(model: Any) -> Any:
+    """Return the decoder layers of a Llama-style model, PEFT-wrapped or not.
+
+    Args:
+        model: A causal language model, with or without LoRA adapters.
+
+    Returns:
+        The ``ModuleList`` of decoder layers (``model.model.layers`` for Qwen3).
+
+    Raises:
+        ValueError: When the model has no ``model.layers`` list.
+    """
+    inner = model.get_base_model() if hasattr(model, "get_base_model") else model
+    layers = getattr(getattr(inner, "model", None), "layers", None)
+    if layers is None:
+        raise ValueError(
+            f"{type(inner).__name__} has no model.layers; expected a Llama-style "
+            "decoder such as Qwen3"
+        )
+    return layers
+
+
 @contextmanager
 def base_model(model: Any) -> Iterator[Any]:
     """Run the enclosed code on the initial model: adapters off, no gradients.

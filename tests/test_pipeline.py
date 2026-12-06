@@ -518,6 +518,10 @@ def test_drift_only_skips_the_benchmarks_and_writes_to_its_own_folder(
         assert results["benchmarks"] == {}
         assert results["gram_distance"] > 0
         assert results["checkpoint"] == path.stem
+        n_states = tiny_model.get_base_model().config.n_layer + 1
+        assert set(results["drift"]) == {str(i) for i in range(n_states)}
+        fields = {"gram", "gram_std", "cka", "cka_std"}
+        assert all(set(entry) == fields for entry in results["drift"].values())
     assert collect_rows(run_dir.parent) == []  # the results table reads eval/ only
 
     # Drift samples nothing, so a different evaluation budget does not block a rerun.

@@ -5,7 +5,7 @@ Post-run tools that read files from run folders. Imports only `config` and
 
 | File | Contents |
 | --- | --- |
-| `report.py` | `collect_rows`, `to_markdown`, `write_report`, `main`: every `<runs>/*/eval/*.json` → `results.csv` + `results.md` |
+| `report.py` | `anchor_layers`, `cka_columns`, `collect_rows`, `collect_drift_rows`, `write_drift_by_layer`, `to_markdown`, `write_report`, `main`: every `<runs>/*/eval/*.json` → `results.csv` + `results.md`; every `<runs>/*/{eval,drift}/*.json` → `drift_by_layer.csv` |
 | `budget_curve.py` | `cap_records`, `budget_rows`, `format_table`, `write_csv`, `main`: saved samples → Acc@k and unfinished share at shorter caps, plus `<run>/eval/<checkpoint>/budget_curve.csv` |
 | `timing.py` | `read_timing_run`, `project_hours`, `plan_hours`, `format_summary`, `main` |
 
@@ -19,6 +19,16 @@ Run them with:
 - `report.py` reads the eval JSON written by `evaluation/evaluate.py`.
   `BASE_COLUMNS` and `BENCHMARK_METRICS` choose the columns. Its glob is
   `*/eval/*.json`, so the sample folders `eval/<checkpoint>/` are not read.
+- Main table CKA columns: `cka_final` (last hidden state) and `cka_layer_<i>`
+  for each of the run's `loss.gram_layers` as a non-negative index, read from
+  `<run>/config.yaml` (`[-1]` if missing); an anchor at the last state adds no
+  column. Files without `drift` get empty cells.
+- `drift_by_layer.csv` (`DRIFT_COLUMNS`) is long format: one row per run,
+  checkpoint, step, `source` (`eval` or `drift`) and layer, with `gram`,
+  `gram_std`, `cka`, `cka_std`. It reads both `*/eval/*.json` and
+  `*/drift/*.json`, since the drift curve over all checkpoints comes from
+  `--drift-only`. Files without `drift` are skipped. `write_report` writes it
+  and logs its path (it still returns the two main-table paths).
 - `budget_curve.py` reads `<run>/eval/<checkpoint>/*.jsonl.gz` through
   `utils/samples.py`. Rule at cap C: a sample is unchanged if `finished` and
   `tokens <= C`, otherwise unfinished and wrong. Caps above the sampled budget

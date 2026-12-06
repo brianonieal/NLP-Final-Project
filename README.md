@@ -46,7 +46,8 @@ python -m gram_sdpo.training.train --config configs/sdpo.yaml
 python -m gram_sdpo.evaluation.evaluate --config configs/sdpo.yaml --checkpoints base all
 python -m gram_sdpo.evaluation.evaluate --config configs/sdpo.yaml --checkpoints all --drift-only  # drift only, no benchmarks
 
-# 3. Collect every run into runs/results.csv and runs/results.md.
+# 3. Collect every run into runs/results.csv and runs/results.md, and the per-layer
+#    drift scan (eval/ and drift/ files) into runs/drift_by_layer.csv.
 python -m gram_sdpo.analysis.report --runs runs
 ```
 
@@ -74,6 +75,12 @@ python -m gram_sdpo.training.train --config configs/sdpo_gram.yaml \
 python -m gram_sdpo.training.train --config configs/sdpo_gram.yaml \
     --override "loss.gram_layers=[14, -1]" train.output_dir=runs/sdpo_gram_layers
 ```
+
+Hidden state `-1` is the output of the model's final norm; every other hidden
+state is the raw residual stream entering a decoder layer. By default
+(`loss.gram_norm: input_norm`) the Gram loss and drift measures pass those raw
+states through the receiving layer's `input_layernorm`, so every layer is
+compared on normalized features. `loss.gram_norm=none` uses the raw states.
 
 The same pieces are available from Python:
 
@@ -127,6 +134,7 @@ bash scripts/run_plan.sh timing                # one step each way; projects tot
 bash scripts/run_plan.sh base                  # run first and alone: also writes runs/probes_think.json
 python -m gram_sdpo.analysis.budget_curve --run runs/sdpo_think_jsd --checkpoint base
 CUDA_VISIBLE_DEVICES=0 bash scripts/run_plan.sh sdpo   # then one piece per GPU, in parallel
+CUDA_VISIBLE_DEVICES=3 bash scripts/run_plan.sh inspect # once base has written the probes
 ```
 
 `THINKING=true` adds `_think` to run folder names and measures Gram distance
@@ -140,6 +148,18 @@ Evaluation gets its own settings: `EVAL_TOKENS` (32768 with thinking on),
 stops if an existing result was made with another `max_new_tokens`.
 `budget_curve` reads those samples and shows Acc@k as it would have been at
 shorter limits.
+
+`scripts/inspect_layers.py` checks what `loss.gram_norm` does before a middle
+layer is anchored. On a few saved probes it compares raw and `input_norm`
+hidden states of the base model at a few layers: the largest activations and
+their channels, the mean and spread of the Gram matrix's off-diagonal values,
+and how many tokens are nearly one-hot after L2 normalization. It needs only
+Hugging Face and about 7 GB. `bash scripts/run_plan.sh inspect` runs it on the
+probes of the current thinking mode (`INSPECT_PROBES=8`, layers 3, 7, 14, 21,
+27 and 28) and saves the table to `${RUNS}/inspect_layers<suffix>.txt`; it
+stops if `base` has not written the probe file yet.
+`bash scripts/run_plan.sh sdpo_gram 1.0 14` then anchors hidden state 14 only,
+in the run `sdpo_gram_w1.0_l14`.
 
 ## How the pieces connect
 
@@ -155,7 +175,7 @@ Paths are under `src/gram_sdpo/`. Each subpackage has a `CLAUDE.md`.
 | `objectives/losses.py` | SDPO divergence, Gram loss, token sampling |
 | `objectives/sdpo.py` | Combines the three forward passes into the loss for one example |
 | `training/train.py` | The training loop |
-| `evaluation/evaluate.py` | Acc@k, response length, uncertainty words, Gram distance |
+| `evaluation/evaluate.py` | Acc@k, response length, uncertainty words, Gram distance, per-layer drift (Gram and CKA) |
 | `analysis/report.py` | Collects results into one table |
 | `analysis/timing.py` | Projects run time from a one-step timing run |
 | `utils/logging_utils.py` | Logging setup shared by every module |

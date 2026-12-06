@@ -81,7 +81,16 @@ class InferenceConfig:
 
 @dataclass
 class LossConfig:
-    """The SDPO loss and the two regularizers compared in the proposal."""
+    """The SDPO loss and the two regularizers compared in the proposal.
+
+    ``gram_norm`` says which features the Gram loss and the drift measures
+    see. ``hidden_states[-1]`` is the output of the final norm, while every
+    other hidden state is the raw residual stream entering a decoder layer.
+    ``"input_norm"`` passes those raw states through the receiving layer's
+    ``input_layernorm`` (the features that layer actually reads); the final
+    state is already normalized and is left alone. ``"none"`` uses the raw
+    states.
+    """
 
     divergence: str = "jsd"
     top_k_logits: int | None = 100
@@ -91,6 +100,7 @@ class LossConfig:
     gram_layers: list[int] = field(default_factory=lambda: [-1])
     gram_tokens: int = 256
     gram_target: str = "base"
+    gram_norm: str = "input_norm"
     kl_weight: float = 0.0
 
 
@@ -160,6 +170,10 @@ class Config:
         if self.loss.gram_target not in {"base", "teacher"}:
             raise ValueError(
                 f"loss.gram_target must be 'base' or 'teacher', got {self.loss.gram_target!r}"
+            )
+        if self.loss.gram_norm not in {"none", "input_norm"}:
+            raise ValueError(
+                f"loss.gram_norm must be 'none' or 'input_norm', got {self.loss.gram_norm!r}"
             )
         if self.loss.gram_weight < 0 or self.loss.kl_weight < 0:
             raise ValueError("loss.gram_weight and loss.kl_weight must be zero or positive")
