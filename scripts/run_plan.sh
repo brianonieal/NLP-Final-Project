@@ -39,13 +39,20 @@
 #                        true adds "_think" to the run folder names.
 #   ENGINE=hf            what samples responses: hf (Hugging Face generate)
 #                        or vllm. Use vllm with thinking on.
-#   ROLLOUT_TOKENS       response limit while training (config value if unset)
 #   TRAIN_TOKENS         response tokens the loss sees (config value if unset)
 #   ROLLOUT_BATCH=8      prompts per sampling call during training (hf only)
 #   EVAL_BATCH=2         prompts per sampling call during evaluation (hf only)
 #   SDPO_CHECKPOINTS     which checkpoints the sdpo piece evaluates
 # Training only:
-#   VLLM_MEM=0.5         share of GPU memory vLLM takes while training samples
+#   ROLLOUT_TOKENS       response limit while training. 16384 when
+#                        THINKING=true, otherwise the config value. Training
+#                        only. Use 20480 to match Kim et al. Run folder names
+#                        don't include the cap, so train --resume refuses a
+#                        run folder saved with another cap (--force
+#                        overrides), and a timing test at another cap needs a
+#                        fresh RUNS folder.
+#   VLLM_MEM=0.5         share of GPU memory vLLM takes while training samples.
+#                        We use 0.8 on the 48 GB cards with thinking on.
 # Evaluation only (never passed to training):
 #   EVAL_TOKENS          response limit while evaluating. 32768 when
 #                        THINKING=true, otherwise the config value. An
@@ -96,11 +103,13 @@ SHARED="rollout.batch_size=${ROLLOUT_BATCH:-8} eval.batch_size=${EVAL_BATCH:-2} 
 train.save_every=5 train.seed=${SEED} eval.probe_file=${PROBES} \
 model.enable_thinking=${THINKING} loss.divergence=${DIVERGENCE} \
 inference.engine=${ENGINE}"
-if [ -n "${ROLLOUT_TOKENS:-}" ]; then SHARED="${SHARED} rollout.max_new_tokens=${ROLLOUT_TOKENS}"; fi
+# TRAIN_TOKENS stays shared: evaluation uses it for the probes.
 if [ -n "${TRAIN_TOKENS:-}" ]; then SHARED="${SHARED} loss.train_max_tokens=${TRAIN_TOKENS}"; fi
-# Training keeps the config's response limits and a smaller vLLM share,
-# because the training model shares the GPU with vLLM.
+# Training gets its own rollout limit (16384 with thinking on) and a smaller
+# vLLM share, because the training model shares the GPU with vLLM.
+if [ "${THINKING}" = "true" ]; then ROLLOUT_TOKENS="${ROLLOUT_TOKENS:-16384}"; fi
 TRAIN_ONLY="inference.gpu_memory_utilization=${VLLM_MEM:-0.5}"
+if [ -n "${ROLLOUT_TOKENS:-}" ]; then TRAIN_ONLY="${TRAIN_ONLY} rollout.max_new_tokens=${ROLLOUT_TOKENS}"; fi
 # Evaluation gets a longer response limit and most of the GPU for vLLM.
 if [ "${THINKING}" = "true" ]; then EVAL_TOKENS="${EVAL_TOKENS:-32768}"; fi
 EVAL_ONLY="inference.gpu_memory_utilization=${EVAL_VLLM_MEM:-0.85}"
@@ -191,7 +200,7 @@ case "${1:-}" in
         cat "${RUNS}/results.md"
         ;;
     *)
-        sed -n '4,63p' "$0"
+        sed -n '4,70p' "$0"
         exit 1
         ;;
 esac
