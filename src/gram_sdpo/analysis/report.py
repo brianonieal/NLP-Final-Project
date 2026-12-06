@@ -14,11 +14,26 @@ from pathlib import Path
 from typing import Any
 
 from gram_sdpo.utils.logging_utils import configure_logging, get_logger
+from gram_sdpo.utils.samples import LEGACY_MAX_NEW_TOKENS
 
 logger = get_logger(__name__)
 
-BASE_COLUMNS = ["run", "checkpoint", "step", "seed", "gram_weight", "kl_weight", "gram_distance"]
-BENCHMARK_METRICS = ["acc_at_k", "mean_response_tokens", "mean_epistemic_tokens"]
+BASE_COLUMNS = [
+    "run",
+    "checkpoint",
+    "step",
+    "seed",
+    "gram_weight",
+    "kl_weight",
+    "max_new_tokens",
+    "gram_distance",
+]
+BENCHMARK_METRICS = [
+    "acc_at_k",
+    "unfinished_fraction",
+    "mean_response_tokens",
+    "mean_epistemic_tokens",
+]
 
 
 def collect_rows(runs_root: str | Path) -> list[dict[str, Any]]:
@@ -30,11 +45,14 @@ def collect_rows(runs_root: str | Path) -> list[dict[str, Any]]:
     Returns:
         One flat row per evaluated checkpoint, sorted by run and step.
         Benchmark metrics become columns such as ``aime24_acc_at_k``.
+        Files written before ``max_new_tokens`` was recorded were sampled
+        with 4096 tokens, so that is what their row shows.
     """
     rows = []
     for path in sorted(Path(runs_root).glob("*/eval/*.json")):
         result = json.loads(path.read_text(encoding="utf-8"))
         row = {column: result.get(column) for column in BASE_COLUMNS}
+        row["max_new_tokens"] = result.get("max_new_tokens", LEGACY_MAX_NEW_TOKENS)
         for benchmark, metrics in result.get("benchmarks", {}).items():
             for metric in BENCHMARK_METRICS:
                 row[f"{benchmark}_{metric}"] = metrics.get(metric)

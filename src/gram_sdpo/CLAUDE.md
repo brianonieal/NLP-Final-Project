@@ -13,6 +13,7 @@ Degrade the Reasoning Capability of LLMs?", with Gram anchoring added.
 | --- | --- |
 | `config.py` | Typed dataclass config loaded from `configs/*.yaml`, with `--override` support |
 | `utils/logging_utils.py` | `get_logger`, `configure_logging` |
+| `utils/samples.py` | The saved-sample file format and `sample_metrics` |
 | `data/data.py` | Datasets, the train/held-out split, student and self-teacher prompts |
 | `scoring/scoring.py` | Boxed-answer checking and the epistemic token count |
 | `modeling/modeling.py` | Model + LoRA loading and the `base_model()` context |
@@ -23,6 +24,7 @@ Degrade the Reasoning Capability of LLMs?", with Gram anchoring added.
 | `evaluation/evaluate.py` | Benchmarks, probes, Gram distance, and the `evaluate` command |
 | `analysis/report.py` | Results table and the `report` command |
 | `analysis/timing.py` | Timing projections and the `timing` command |
+| `analysis/budget_curve.py` | Acc@k at shorter response budgets, from saved samples |
 
 Each subpackage's `__init__.py` holds only a docstring. Import from the module:
 `from gram_sdpo.objectives.losses import gram_loss`.
@@ -34,6 +36,7 @@ python -m gram_sdpo.training.train --config configs/sdpo.yaml [--resume] [--over
 python -m gram_sdpo.evaluation.evaluate --config configs/sdpo.yaml --checkpoints base all
 python -m gram_sdpo.analysis.report --runs runs
 python -m gram_sdpo.analysis.timing --runs runs --plan configs/sdpo.yaml
+python -m gram_sdpo.analysis.budget_curve --run runs/sdpo --checkpoint base
 ```
 
 These module paths also appear in:

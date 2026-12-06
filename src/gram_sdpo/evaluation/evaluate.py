@@ -33,6 +33,7 @@ from gram_sdpo.scoring.scoring import epistemic_token_count, is_correct
 from gram_sdpo.training.train import ScoreFn, _mean
 from gram_sdpo.utils.logging_utils import configure_logging, get_logger
 from gram_sdpo.utils.samples import (
+    LEGACY_MAX_NEW_TOKENS,
     is_complete,
     read_samples,
     sample_metrics,
@@ -41,9 +42,6 @@ from gram_sdpo.utils.samples import (
 )
 
 logger = get_logger(__name__)
-
-# The response budget of result files written before the budget was recorded.
-LEGACY_MAX_NEW_TOKENS = 4096
 
 
 class BudgetMismatchError(RuntimeError):

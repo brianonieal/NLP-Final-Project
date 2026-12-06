@@ -24,6 +24,8 @@ from pathlib import Path
 from typing import Any
 
 SAMPLE_SUFFIX = ".jsonl.gz"
+# The response budget of result files written before the budget was recorded.
+LEGACY_MAX_NEW_TOKENS = 4096
 
 
 def samples_file(samples_dir: str | Path, benchmark: str) -> Path:
