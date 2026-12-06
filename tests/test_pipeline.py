@@ -520,6 +520,11 @@ def test_drift_only_skips_the_benchmarks_and_writes_to_its_own_folder(
         assert results["checkpoint"] == path.stem
     assert collect_rows(run_dir.parent) == []  # the results table reads eval/ only
 
+    # Drift samples nothing, so a different evaluation budget does not block a rerun.
+    tiny_config.eval.max_new_tokens = 16
+    evaluate_module.main(["--config", "unused.yaml", "--checkpoints", "all", "--drift-only"])
+    assert not any((run_dir / "drift").glob("*/"))  # no sample folders
+
 
 def test_report_handles_a_folder_with_no_results(tmp_path):
     """An empty runs folder gives a note instead of an error."""
