@@ -66,7 +66,8 @@ def main() -> None:
                 one_hot += int((F.normalize(h, dim=-1).abs().amax(dim=-1) >= args.one_hot).sum())
                 total += len(h)
             values, channels = peak.topk(3)
-            top = " ".join(f"{v:9.4g} ({c:4d})" for v, c in zip(values.tolist(), channels.tolist()))
+            pairs = zip(values.tolist(), channels.tolist(), strict=True)
+            top = " ".join(f"{v:9.4g} ({c:4d})" for v, c in pairs)
             mean, spread = sum(means) / len(means), sum(stds) / len(stds)
             row = f"{layer:>5} {norm:>10} {top:>44} {mean:8.3f} {spread:7.3f}"
             print(row + f" {one_hot:>6}/{total:<5}")
