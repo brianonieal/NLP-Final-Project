@@ -147,6 +147,17 @@ stops if an existing result was made with another `max_new_tokens`.
 `budget_curve` reads those samples and shows Acc@k as it would have been at
 shorter limits.
 
+`scripts/inspect_layers.py` checks what `loss.gram_norm` does before a middle
+layer is anchored. On a few saved probes it compares raw and `input_norm`
+hidden states of the base model at layers 7, 14 and 21: the largest
+activations and their channels, the mean and spread of the Gram matrix's
+off-diagonal values, and how many tokens are nearly one-hot after L2
+normalization. It needs only Hugging Face and fits on a T4:
+
+```bash
+python scripts/inspect_layers.py --config configs/sdpo.yaml --probe-file results/probes.json --probes 4
+```
+
 ## How the pieces connect
 
 Paths are under `src/gram_sdpo/`. Each subpackage has a `CLAUDE.md`.
