@@ -47,6 +47,8 @@ def tiny_config(tmp_path):
     config.rollout.batch_size = 2
     config.loss.train_max_tokens = 8
     config.loss.gram_tokens = 6
+    # GPT-2 has no input_layernorm, so the tiny model can only use raw features.
+    config.loss.gram_norm = "none"
     config.loss.top_k_logits = 10
     config.train.steps = 2
     config.train.questions_per_step = 2

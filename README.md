@@ -75,6 +75,12 @@ python -m gram_sdpo.training.train --config configs/sdpo_gram.yaml \
     --override "loss.gram_layers=[14, -1]" train.output_dir=runs/sdpo_gram_layers
 ```
 
+Hidden state `-1` is the output of the model's final norm; every other hidden
+state is the raw residual stream entering a decoder layer. By default
+(`loss.gram_norm: input_norm`) the Gram loss and drift measures pass those raw
+states through the receiving layer's `input_layernorm`, so every layer is
+compared on normalized features. `loss.gram_norm=none` uses the raw states.
+
 The same pieces are available from Python:
 
 ```python

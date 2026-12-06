@@ -4,7 +4,7 @@ Loading the model and sampling from it. Imports only `config` and `utils`.
 
 | File | Contents |
 | --- | --- |
-| `modeling.py` | `load_student`, `attach_lora`, `enable_gradient_checkpointing`, `load_adapter_weights`, `base_model`, `prepare_tokenizer`, `resolve_dtype`, `pick_device`, `release_gpu_cache` |
+| `modeling.py` | `load_student`, `attach_lora`, `enable_gradient_checkpointing`, `load_adapter_weights`, `base_model`, `decoder_layers`, `prepare_tokenizer`, `resolve_dtype`, `pick_device`, `release_gpu_cache` |
 | `rollout.py` | `Rollout`, `sample_responses`, `end_token_ids`, `trim_at_end_token` |
 | `vllm_engine.py` | `VllmSampler`, `make_sampler`, `rollouts_from_output`, `vllm_lora_rank`, `default_max_model_len` |
 

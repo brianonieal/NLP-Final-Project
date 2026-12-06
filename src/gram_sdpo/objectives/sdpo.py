@@ -19,7 +19,7 @@ import torch
 
 from gram_sdpo.config import Config
 from gram_sdpo.data.data import render_prompt, student_messages, teacher_messages
-from gram_sdpo.modeling.modeling import base_model
+from gram_sdpo.modeling.modeling import base_model, decoder_layers
 from gram_sdpo.modeling.rollout import Rollout
 from gram_sdpo.objectives.losses import gram_loss, sample_token_indices, token_divergence
 from gram_sdpo.scoring.scoring import strip_thinking
@@ -69,8 +69,35 @@ def encode_prompt(
     return tokenizer(text, add_special_tokens=False).input_ids
 
 
+def input_norm(model: Any, layer: int) -> Any:
+    """Return the ``input_layernorm`` of decoder layer ``layer``.
+
+    Args:
+        model: A Llama-style causal language model, PEFT-wrapped or not.
+        layer: Index of the decoder layer, from 0.
+
+    Returns:
+        The norm module (RMS division and learned per-channel weight).
+
+    Raises:
+        ValueError: When the model's decoder layers have no ``input_layernorm``.
+    """
+    try:
+        return decoder_layers(model)[layer].input_layernorm
+    except (ValueError, AttributeError) as error:
+        raise ValueError(
+            "loss.gram_norm='input_norm' at a layer before the last needs decoder layers "
+            "with an input_layernorm (Llama/Qwen style); use loss.gram_norm=none for "
+            f"this model. ({error})"
+        ) from error
+
+
 def forward_response(
-    model: Any, prompt_ids: list[int], response_ids: list[int], hidden_layers: list[int] | None
+    model: Any,
+    prompt_ids: list[int],
+    response_ids: list[int],
+    hidden_layers: list[int] | None,
+    norm: str = "none",
 ) -> tuple[torch.Tensor, list[torch.Tensor]]:
     """Run the model on ``prompt + response`` and slice out the response part.
 
@@ -80,6 +107,14 @@ def forward_response(
         response_ids: Tokens of the response.
         hidden_layers: Indices into the model's hidden states to return, or
             ``None`` to skip hidden states. Index ``-1`` is the final layer.
+        norm: ``config.loss.gram_norm``. Hugging Face returns ``L + 1``
+            hidden states for ``L`` decoder layers: state 0 is the embeddings,
+            state ``i`` is the raw residual stream entering decoder layer
+            ``i``, and the last state is the output of the final norm. With
+            ``"input_norm"`` raw state ``i`` goes through
+            ``layers[i].input_layernorm`` (so state ``-2`` through
+            ``layers[-1]``); the last state is already normalized and is left
+            alone. ``"none"`` returns the states as they are.
 
     Returns:
         ``(logits, hidden)``. ``logits`` has one row per response token: row
@@ -100,9 +135,17 @@ def forward_response(
         logits_to_keep=count + 1,
     )
     logits = output.logits[0, :count]
-    hidden = []
+    if norm not in {"none", "input_norm"}:
+        raise ValueError(f"norm must be 'none' or 'input_norm', got {norm!r}")
+    hidden: list[torch.Tensor] = []
     if hidden_layers is not None:
-        hidden = [output.hidden_states[layer][0, start : start + count] for layer in hidden_layers]
+        n_states = len(output.hidden_states)
+        for layer in hidden_layers:
+            i = layer % n_states
+            h = output.hidden_states[i][0, start : start + count]
+            if norm == "input_norm" and i != n_states - 1:
+                h = input_norm(model, i)(h)
+            hidden.append(h)
     return logits, hidden
 
 
@@ -155,10 +198,11 @@ def example_losses(
     # Each no-gradient pass is reduced to its loss term and released before the
     # next one runs, so only one full set of teacher or base logits is ever
     # held next to the student's.
-    student_logits, student_hidden = forward_response(model, student_prompt, response, layers)
+    norm = loss_config.gram_norm
+    student_logits, student_hidden = forward_response(model, student_prompt, response, layers, norm)
     with base_model(model):
         teacher_logits, teacher_hidden = forward_response(
-            model, teacher_prompt, response, layers if anchor_on_teacher else None
+            model, teacher_prompt, response, layers if anchor_on_teacher else None, norm
         )
     losses = {
         "sdpo": token_divergence(
@@ -172,7 +216,7 @@ def example_losses(
     if need_base_pass:
         with base_model(model):
             base_logits, base_hidden = forward_response(
-                model, student_prompt, response, layers if not anchor_on_teacher else None
+                model, student_prompt, response, layers if not anchor_on_teacher else None, norm
             )
         if use_kl:
             losses["kl"] = token_divergence(
@@ -219,9 +263,10 @@ def gram_distance(
     layers = list(config.loss.gram_layers)
     response = response_ids[: config.loss.train_max_tokens]
     prompt = encode_prompt(tokenizer, student_messages(question), config.model.enable_thinking)
-    _, student_hidden = forward_response(model, prompt, response, layers)
+    norm = config.loss.gram_norm
+    _, student_hidden = forward_response(model, prompt, response, layers, norm)
     with base_model(model):
-        _, base_hidden = forward_response(model, prompt, response, layers)
+        _, base_hidden = forward_response(model, prompt, response, layers, norm)
     generator = torch.Generator().manual_seed(0)
     index = sample_token_indices(len(response), config.loss.gram_tokens, generator)
     index = index.to(student_hidden[0].device)

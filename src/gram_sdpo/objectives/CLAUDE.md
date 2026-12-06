@@ -6,7 +6,7 @@ The loss terms: this project's research contribution. Imports `config`, `data`,
 | File | Contents |
 | --- | --- |
 | `losses.py` | `token_divergence` (`"kl"` / `"jsd"`, optional top-K + tail bin), `gram_matrix`, `gram_loss`, `linear_cka` (debiased), `sample_token_indices` |
-| `sdpo.py` | `choose_solution`, `encode_prompt`, `forward_response`, `context_limit`, `example_losses`, `gram_distance` |
+| `sdpo.py` | `choose_solution`, `encode_prompt`, `input_norm`, `forward_response`, `context_limit`, `example_losses`, `gram_distance` |
 
 `losses.py` works on plain tensors and is tested without a model (`tests/test_losses.py`).
 
@@ -31,6 +31,16 @@ hidden states come from pass 2.
 - Each no-grad pass is reduced to its loss term and deleted before the next, so
   only one full set of teacher/base logits sits next to the student's in memory.
 - `forward_response` logits row `t` predicts response token `t`.
+- `loss.gram_norm` is applied in `forward_response` only, so the student pass,
+  both anchors and `gram_distance` share it. Qwen3-1.7B returns 29 hidden states
+  for 28 decoder layers: state 0 is the embeddings, state `i` is the raw input to
+  decoder layer `i`, and state `-1` is the final RMSNorm's output. With
+  `"input_norm"` (the default), state `i` goes through the full
+  `layers[i].input_layernorm` (state `-2` through `layers[-1]`); state `-1` is
+  already normalized and is left alone. `gram_matrix` L2-normalizes tokens, so
+  only the norm's learned per-channel weight changes the Gram matrix. GPT-2 (the
+  test model) has no `input_layernorm`: tests use `gram_norm="none"`, and
+  `"input_norm"` at a raw layer raises.
 - Top-K uses the **student's** top tokens, with the rest in one tail bin.
 - `gram_loss` is the mean squared difference of L2-normalized Gram matrices,
   averaged over `gram_layers`. It is computed on a sorted random sample of
@@ -46,5 +56,5 @@ hidden states come from pass 2.
   even with fewer tokens than features; it can be slightly negative. It is not
   wired into evaluation yet: the per-layer drift scan comes with the
   `forward_response()` normalization (proposed-changes log, entries 7 and 8).
-- `config.validate()` limits `divergence` to `{"kl", "jsd"}` and `gram_target` to
-  `{"base", "teacher"}`.
+- `config.validate()` limits `divergence` to `{"kl", "jsd"}`, `gram_target` to
+  `{"base", "teacher"}`, and `gram_norm` to `{"none", "input_norm"}`.
