@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 import torch
+import yaml
 
 from gram_sdpo.analysis.report import collect_rows, to_markdown, write_report
 from gram_sdpo.analysis.timing import format_summary, project_hours, read_timing_run
@@ -361,6 +362,92 @@ def test_training_resumes_from_the_newest_checkpoint(tiny_model, tiny_tokenizer,
     assert latest_checkpoint(run_dir).name == "step-00003"
 
 
+def train_two_steps_at_cap(model, tokenizer, config, cap: int):
+    """Train two steps with the given rollout cap, leaving a resumable checkpoint."""
+    config.rollout.max_new_tokens = cap
+    run_dir = train(config, always_correct, model, tokenizer, toy_problems(8))
+    assert latest_checkpoint(run_dir) is not None
+    return run_dir
+
+
+def test_resume_refuses_a_changed_rollout_cap(tiny_model, tiny_tokenizer, tiny_config):
+    """Resuming with a different rollout.max_new_tokens names both caps and leaves the run alone."""
+    run_dir = train_two_steps_at_cap(tiny_model, tiny_tokenizer, tiny_config, 8)
+    saved = (run_dir / "config.yaml").read_text()
+    tiny_config.rollout.max_new_tokens = 6
+    tiny_config.train.steps = 3
+    with pytest.raises(ValueError, match=r"max_new_tokens=8.*asks for 6.*--force"):
+        train(tiny_config, always_correct, tiny_model, tiny_tokenizer, toy_problems(8), resume=True)
+    assert (run_dir / "config.yaml").read_text() == saved
+    assert latest_checkpoint(run_dir).name == "step-00002"
+
+
+def test_resume_treats_a_missing_cap_as_4096(tiny_model, tiny_tokenizer, tiny_config):
+    """A saved config.yaml without rollout.max_new_tokens counts as the old 4096 default."""
+    run_dir = train_two_steps_at_cap(tiny_model, tiny_tokenizer, tiny_config, 8)
+    saved = yaml.safe_load((run_dir / "config.yaml").read_text())
+    del saved["rollout"]["max_new_tokens"]
+    (run_dir / "config.yaml").write_text(yaml.safe_dump(saved))
+    tiny_config.train.steps = 3
+    with pytest.raises(ValueError, match="max_new_tokens=4096"):
+        train(tiny_config, always_correct, tiny_model, tiny_tokenizer, toy_problems(8), resume=True)
+
+
+def test_resume_with_the_same_cap_continues(tiny_model, tiny_tokenizer, tiny_config):
+    """The same rollout cap resumes as before."""
+    run_dir = train_two_steps_at_cap(tiny_model, tiny_tokenizer, tiny_config, 8)
+    tiny_config.train.steps = 3
+    train(tiny_config, always_correct, tiny_model, tiny_tokenizer, toy_problems(8), resume=True)
+    assert latest_checkpoint(run_dir).name == "step-00003"
+
+
+def test_force_resumes_with_a_changed_cap(tiny_model, tiny_tokenizer, tiny_config):
+    """--force resumes despite a changed cap and records the new one."""
+    run_dir = train_two_steps_at_cap(tiny_model, tiny_tokenizer, tiny_config, 8)
+    tiny_config.rollout.max_new_tokens = 6
+    tiny_config.train.steps = 3
+    train(
+        tiny_config,
+        always_correct,
+        tiny_model,
+        tiny_tokenizer,
+        toy_problems(8),
+        resume=True,
+        force=True,
+    )
+    steps = [json.loads(x)["step"] for x in (run_dir / "train_log.jsonl").read_text().splitlines()]
+    assert steps == [1, 2, 3]
+    assert yaml.safe_load((run_dir / "config.yaml").read_text())["rollout"]["max_new_tokens"] == 6
+
+
+def test_changed_cap_without_a_checkpoint_is_not_an_error(tiny_model, tiny_tokenizer, tiny_config):
+    """With no resumable checkpoint there is nothing to protect, so a new cap just starts."""
+    run_dir = Path(tiny_config.train.output_dir)
+    run_dir.mkdir(parents=True)
+    (run_dir / "config.yaml").write_text(yaml.safe_dump({"rollout": {"max_new_tokens": 4096}}))
+    train(tiny_config, always_correct, tiny_model, tiny_tokenizer, toy_problems(8), resume=True)
+    assert latest_checkpoint(run_dir).name == "step-00002"
+
+
+def test_train_command_line_passes_force(monkeypatch, tmp_path):
+    """--force reaches train()."""
+    config_file = tmp_path / "c.yaml"
+    config_file.write_text("{}", encoding="utf-8")
+    captured = {}
+    monkeypatch.setattr(train_module, "train", lambda config, **kwargs: captured.update(kwargs))
+    train_module.main(
+        [
+            "--config",
+            str(config_file),
+            "--resume",
+            "--force",
+            "--override",
+            f"train.output_dir={tmp_path / 'run'}",
+        ]
+    )
+    assert captured == {"resume": True, "force": True}
+
+
 def trainer_state_steps(run_dir) -> list[str]:
     """Names of the checkpoint folders that still hold a trainer state file."""
     folders = sorted((run_dir / "checkpoints").glob("step-*"))
@@ -599,9 +686,9 @@ def test_train_command_line_accepts_several_overrides(monkeypatch, tmp_path):
     config_file.write_text("{}", encoding="utf-8")
     captured = {}
 
-    def fake_train(config, resume=False):
+    def fake_train(config, resume=False, force=False):
         """Record what the command line asked for instead of training."""
-        captured.update(config=config, resume=resume)
+        captured.update(config=config, resume=resume, force=force)
 
     monkeypatch.setattr(train_module, "train", fake_train)
     train_module.main(
@@ -617,6 +704,7 @@ def test_train_command_line_accepts_several_overrides(monkeypatch, tmp_path):
         ]
     )
     assert captured["resume"] is True
+    assert captured["force"] is False
     assert captured["config"].loss.gram_weight == 0.1
     assert captured["config"].train.steps == 3
     assert captured["config"].train.output_dir == str(tmp_path / "run")

@@ -264,6 +264,38 @@ def save_checkpoint(
     return removed
 
 
+DEFAULT_ROLLOUT_CAP = 4096
+
+
+def check_resume_rollout_cap(run_dir: Path, config: Config) -> None:
+    """Refuse to resume a run with a different rollout cap than it started with.
+
+    The cap changes which attempts are cut off, and so which groups have a
+    correct rollout. A run that switched caps partway through would mix two
+    training regimes under one folder name, which does not include the cap.
+
+    Args:
+        run_dir: The run folder, before ``config.yaml`` is rewritten.
+        config: The configuration of the run being resumed.
+
+    Raises:
+        ValueError: The saved ``rollout.max_new_tokens`` (4096 when the key is
+            missing) differs from ``config.rollout.max_new_tokens``.
+    """
+    saved_file = run_dir / "config.yaml"
+    if not saved_file.exists():
+        return
+    saved = yaml.safe_load(saved_file.read_text(encoding="utf-8")) or {}
+    saved_cap = (saved.get("rollout") or {}).get("max_new_tokens", DEFAULT_ROLLOUT_CAP)
+    current_cap = config.rollout.max_new_tokens
+    if saved_cap != current_cap:
+        raise ValueError(
+            f"{run_dir} was trained with rollout.max_new_tokens={saved_cap}, but this run "
+            f"asks for {current_cap}. Use a new run folder (train.output_dir), or pass "
+            "--force to resume with the new cap anyway."
+        )
+
+
 def train(
     config: Config,
     score_fn: ScoreFn = is_correct,
@@ -272,6 +304,7 @@ def train(
     problems: list[Problem] | None = None,
     resume: bool = False,
     sampler: Any | None = None,
+    force: bool = False,
 ) -> Path:
     """Train the student with SDPO and save adapter checkpoints.
 
@@ -287,6 +320,13 @@ def train(
             resumed run is repeatable but not identical to an unbroken one.
         sampler: Optional preloaded ``VllmSampler``, for tests. When it is
             ``None`` and ``inference.engine`` is ``vllm``, one is started.
+        force: Resume even when the run folder's saved
+            ``rollout.max_new_tokens`` differs from this config's.
+
+    Raises:
+        ValueError: ``resume`` is set, the run folder has a resumable
+            checkpoint, and its saved rollout cap differs (see
+            ``check_resume_rollout_cap``), unless ``force`` is set.
 
     Returns:
         The run folder. It holds ``config.yaml``, ``train_log.jsonl``, and a
@@ -296,6 +336,9 @@ def train(
     """
     run_dir = Path(config.train.output_dir)
     run_dir.mkdir(parents=True, exist_ok=True)
+    # Checked before config.yaml is overwritten with the new settings.
+    if resume and not force and latest_checkpoint(run_dir) is not None:
+        check_resume_rollout_cap(run_dir, config)
     (run_dir / "config.yaml").write_text(yaml.safe_dump(config.to_dict()), encoding="utf-8")
 
     torch.manual_seed(config.train.seed)
@@ -389,10 +432,15 @@ def main(argv: list[str] | None = None) -> None:
         action="store_true",
         help="Continue from the newest checkpoint in the run folder, if any.",
     )
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="With --resume, continue even if the run folder used a different rollout cap.",
+    )
     args = parser.parse_args(argv)
     config = load_config(args.config, args.override)
     configure_logging(log_file=Path(config.train.output_dir) / "train.log")
-    train(config, resume=args.resume)
+    train(config, resume=args.resume, force=args.force)
 
 
 if __name__ == "__main__":
