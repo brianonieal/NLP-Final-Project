@@ -35,6 +35,9 @@ gram-sdpo-timing = "gram_sdpo.analysis.timing:main"
 
 [project.optional-dependencies]
 dev = ["pytest", "ruff"]
+# vLLM sampling on a GPU machine. vLLM pins its own torch build, so install it
+# first and let it choose torch: pip install -e ".[vllm]"
+vllm = ["vllm"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

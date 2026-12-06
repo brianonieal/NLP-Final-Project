@@ -26,6 +26,7 @@ from gram_sdpo.data.data import (
 )
 from gram_sdpo.modeling.modeling import base_model, load_adapter_weights, load_student
 from gram_sdpo.modeling.rollout import sample_responses
+from gram_sdpo.modeling.vllm_engine import make_sampler
 from gram_sdpo.objectives.sdpo import gram_distance
 from gram_sdpo.scoring.scoring import epistemic_token_count, is_correct
 from gram_sdpo.training.train import ScoreFn, _mean
@@ -68,7 +69,12 @@ def benchmark_problems(config: Config) -> tuple[dict[str, list[Problem]], list[P
 
 
 def evaluate_benchmark(
-    model: Any, tokenizer: Any, config: Config, problems: list[Problem], score_fn: ScoreFn
+    model: Any,
+    tokenizer: Any,
+    config: Config,
+    problems: list[Problem],
+    score_fn: ScoreFn,
+    sampler: Any | None = None,
 ) -> dict[str, float]:
     """Score the model on one benchmark.
 
@@ -78,6 +84,7 @@ def evaluate_benchmark(
         config: The run configuration.
         problems: The benchmark's problems.
         score_fn: ``(response, reference answer) -> correct``.
+        sampler: Optional ``VllmSampler``, already pointed at the checkpoint.
 
     Returns:
         ``acc_at_k`` (accuracy averaged over the k samples of each problem,
@@ -101,6 +108,7 @@ def evaluate_benchmark(
         top_p=config.eval.top_p,
         top_k=config.eval.top_k,
         batch_size=config.eval.batch_size,
+        sampler=sampler,
     )
     per_problem_accuracy, solved, lengths, markers, unfinished = [], [], [], [], []
     for problem, group in zip(problems, groups, strict=True):
@@ -122,19 +130,27 @@ def evaluate_benchmark(
 
 
 def load_or_build_probes(
-    model: Any, tokenizer: Any, config: Config, heldout: list[Problem]
+    model: Any,
+    tokenizer: Any,
+    config: Config,
+    heldout: list[Problem],
+    sampler: Any | None = None,
 ) -> list[dict[str, Any]]:
     """Return the fixed responses used to measure Gram distance.
 
     The probes are base-model responses to held-out questions. They are
     sampled once and saved, so every checkpoint of every run is measured on
-    the same text.
+    the same text. The file records the model and the thinking mode. A saved
+    file that does not match both is rebuilt, so thinking-on runs are never
+    measured on thinking-off text. Files saved before the thinking mode was
+    recorded were all sampled with thinking off.
 
     Args:
         model: A PEFT model. Probes are sampled with its adapters off.
         tokenizer: Its tokenizer.
         config: The run configuration.
         heldout: The in-domain test problems.
+        sampler: Optional ``VllmSampler``. It samples from the base model.
 
     Returns:
         A list of ``{"question": str, "response_ids": list[int]}``.
@@ -142,16 +158,19 @@ def load_or_build_probes(
     path = Path(config.eval.probe_file)
     if path.exists():
         saved = json.loads(path.read_text(encoding="utf-8"))
-        if saved.get("model") == config.model.name:
+        thinking = saved.get("enable_thinking", False)
+        if saved.get("model") == config.model.name and thinking == config.model.enable_thinking:
             logger.info("Using %d saved probes from %s", len(saved["probes"]), path)
             return saved["probes"]
-        logger.warning("Probe file %s is for another model. Rebuilding it.", path)
+        logger.warning("Probe file %s is for another model or thinking mode. Rebuilding it.", path)
     questions = heldout[: config.eval.probe_size]
     prompts = [
         render_prompt(tokenizer, student_messages(p.question), config.model.enable_thinking)
         for p in questions
     ]
     torch.manual_seed(config.data.seed)
+    if sampler is not None:
+        sampler.use_adapter(None)
     with base_model(model):
         groups = sample_responses(
             model,
@@ -163,6 +182,7 @@ def load_or_build_probes(
             top_p=config.eval.top_p,
             top_k=config.eval.top_k,
             batch_size=config.eval.batch_size,
+            sampler=sampler,
         )
     probes = [
         {"question": p.question, "response_ids": group[0].token_ids}
@@ -170,7 +190,12 @@ def load_or_build_probes(
         if len(group[0].token_ids) >= 2
     ]
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps({"model": config.model.name, "probes": probes}), encoding="utf-8")
+    saved = {
+        "model": config.model.name,
+        "enable_thinking": config.model.enable_thinking,
+        "probes": probes,
+    }
+    path.write_text(json.dumps(saved), encoding="utf-8")
     logger.info("Saved %d probes to %s", len(probes), path)
     return probes
 
@@ -182,6 +207,7 @@ def evaluate_checkpoint(
     benchmarks: dict[str, list[Problem]],
     probes: list[dict[str, Any]],
     score_fn: ScoreFn = is_correct,
+    sampler: Any | None = None,
 ) -> dict[str, Any]:
     """Evaluate the model as it stands on every benchmark and on the probes.
 
@@ -192,6 +218,7 @@ def evaluate_checkpoint(
         benchmarks: Problems for each benchmark name.
         probes: Fixed responses for the Gram-distance measure.
         score_fn: Answer checker. Tests pass a stand-in.
+        sampler: Optional ``VllmSampler``, already pointed at the checkpoint.
 
     Returns:
         ``{"benchmarks": {name: metrics}, "gram_distance": float}``.
@@ -200,7 +227,7 @@ def evaluate_checkpoint(
     results: dict[str, Any] = {"benchmarks": {}}
     for name, problems in benchmarks.items():
         results["benchmarks"][name] = evaluate_benchmark(
-            model, tokenizer, config, problems, score_fn
+            model, tokenizer, config, problems, score_fn, sampler
         )
         logger.info("%s: Acc@k %.3f", name, results["benchmarks"][name]["acc_at_k"])
     distances = [
@@ -280,13 +307,16 @@ def main(argv: list[str] | None = None) -> None:
     folders = checkpoint_folders(run_dir, args.checkpoints)
     if None in folders[1:]:
         raise ValueError("'base' must be the first checkpoint, before any adapter is loaded.")
+    # vLLM starts first, while the GPU is still empty, so it can claim its share.
+    # --drift-only never samples, so it never starts vLLM.
+    sampler = None if args.drift_only else make_sampler(config)
     model, tokenizer, _ = load_student(config.model)
     if args.drift_only:
         # No benchmarks: evaluate_checkpoint then only measures drift on the probes.
         benchmarks, heldout = {}, heldout_problems(config)
     else:
         benchmarks, heldout = benchmark_problems(config)
-    probes = load_or_build_probes(model, tokenizer, config, heldout)
+    probes = load_or_build_probes(model, tokenizer, config, heldout, sampler)
 
     out_dir = run_dir / ("drift" if args.drift_only else "eval")
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -298,8 +328,10 @@ def main(argv: list[str] | None = None) -> None:
             continue
         if folder is not None:
             load_adapter_weights(model, folder)
+        if sampler is not None:
+            sampler.use_adapter(folder)
         logger.info("%s %s", "Measuring drift for" if args.drift_only else "Evaluating", name)
-        results = evaluate_checkpoint(model, tokenizer, config, benchmarks, probes)
+        results = evaluate_checkpoint(model, tokenizer, config, benchmarks, probes, sampler=sampler)
         results.update(
             run=run_dir.name,
             checkpoint=name,
@@ -308,6 +340,8 @@ def main(argv: list[str] | None = None) -> None:
             gram_weight=config.loss.gram_weight,
             kl_weight=config.loss.kl_weight,
             seed=config.train.seed,
+            enable_thinking=config.model.enable_thinking,
+            engine=config.inference.engine,
         )
         out_file.write_text(json.dumps(results, indent=2), encoding="utf-8")
         logger.info("Wrote %s", out_file)
