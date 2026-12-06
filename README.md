@@ -108,6 +108,31 @@ SEED=1 bash scripts/run_plan.sh sdpo      # writes runs/sdpo_s1
 New runs reuse the probes saved in `results/probes.json`, so their Gram
 distance is comparable with the runs in `results/`.
 
+### Thinking-on reruns with vLLM
+
+The first round of results in `results/` ran with thinking off and Hugging
+Face sampling. The proposal runs every experiment with thinking on, and
+thinking-on responses are several times longer, so the reruns sample with
+vLLM. vLLM runs in the same job as training, on the same GPU. It gets the
+student's current LoRA adapter before every sampling call, and it frees its
+GPU memory while the training passes run.
+
+```bash
+pip install -e ".[vllm]"                      # on the GPU machine
+
+export RUNS=runs THINKING=true ENGINE=vllm
+bash scripts/run_plan.sh prepare
+bash scripts/run_plan.sh timing                # one step each way; projects total run time
+bash scripts/run_plan.sh base                  # writes runs/sdpo_think/eval/base.json
+bash scripts/run_plan.sh sdpo                  # Experiment 1
+```
+
+`THINKING=true` adds `_think` to run folder names and measures Gram distance
+on new thinking-on probes (`runs/probes_think.json`). The saved
+`results/probes.json` was sampled with thinking off and is used only for
+thinking-off runs. `ROLLOUT_TOKENS`, `EVAL_TOKENS`, and `TRAIN_TOKENS` change
+the response limits, and `VLLM_MEM` sets vLLM's share of GPU memory.
+
 ## How the pieces connect
 
 Paths are under `src/gram_sdpo/`. Each subpackage has a `CLAUDE.md`.

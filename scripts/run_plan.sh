@@ -20,21 +20,36 @@
 #                        never overwrites an earlier run.
 #   DIVERGENCE=kl        divergence in the SDPO loss, kl or jsd. jsd adds
 #                        "_jsd" to the run folder names.
-#   THINKING=false       Qwen3 thinking mode for the real runs
-#   ROLLOUT_BATCH=8      prompts per sampling call during training
-#   EVAL_BATCH=2         prompts per sampling call during evaluation
+#   THINKING=false       Qwen3 thinking mode for the real runs. true adds
+#                        "_think" to the run folder names.
+#   ENGINE=hf            what samples responses: hf (Hugging Face generate)
+#                        or vllm. Use vllm with thinking on.
+#   VLLM_MEM=0.5         share of GPU memory vLLM takes while it samples
+#   ROLLOUT_TOKENS       response limit while training (config value if unset)
+#   EVAL_TOKENS          response limit while evaluating (config value if unset)
+#   TRAIN_TOKENS         response tokens the loss sees (config value if unset)
+#   ROLLOUT_BATCH=8      prompts per sampling call during training (hf only)
+#   EVAL_BATCH=2         prompts per sampling call during evaluation (hf only)
 #   SDPO_CHECKPOINTS     which checkpoints the sdpo piece evaluates
 #
-# Gram distance is measured on the probes in ${RUNS}/probes.json. Every piece
-# copies results/probes.json there first if the file is missing, so new runs
-# are measured on the same probes as the runs already in results/.
+# Gram distance is measured on fixed probe responses from the base model.
+# Thinking-off runs use ${RUNS}/probes.json, copied from results/probes.json
+# so they match the runs already in results/. Those probes were sampled with
+# thinking off, so thinking-on runs use ${RUNS}/probes_think.json instead,
+# which the first thinking-on evaluation samples and saves.
 set -euo pipefail
 
 RUNS="${RUNS:-runs}"
 SEED="${SEED:-0}"
 DIVERGENCE="${DIVERGENCE:-kl}"
 THINKING="${THINKING:-false}"
+ENGINE="${ENGINE:-hf}"
 SUFFIX=""
+PROBES="${RUNS}/probes.json"
+if [ "${THINKING}" = "true" ]; then
+    SUFFIX="_think"
+    PROBES="${RUNS}/probes_think.json"
+fi
 if [ "${DIVERGENCE}" != "kl" ]; then
     SUFFIX="${SUFFIX}_${DIVERGENCE}"
 fi
@@ -42,8 +57,12 @@ if [ "${SEED}" != "0" ]; then
     SUFFIX="${SUFFIX}_s${SEED}"
 fi
 SHARED="rollout.batch_size=${ROLLOUT_BATCH:-8} eval.batch_size=${EVAL_BATCH:-2} \
-train.save_every=5 train.seed=${SEED} eval.probe_file=${RUNS}/probes.json \
-model.enable_thinking=${THINKING} loss.divergence=${DIVERGENCE}"
+train.save_every=5 train.seed=${SEED} eval.probe_file=${PROBES} \
+model.enable_thinking=${THINKING} loss.divergence=${DIVERGENCE} \
+inference.engine=${ENGINE} inference.gpu_memory_utilization=${VLLM_MEM:-0.5}"
+if [ -n "${ROLLOUT_TOKENS:-}" ]; then SHARED="${SHARED} rollout.max_new_tokens=${ROLLOUT_TOKENS}"; fi
+if [ -n "${EVAL_TOKENS:-}" ]; then SHARED="${SHARED} eval.max_new_tokens=${EVAL_TOKENS}"; fi
+if [ -n "${TRAIN_TOKENS:-}" ]; then SHARED="${SHARED} loss.train_max_tokens=${TRAIN_TOKENS}"; fi
 
 ensure_probes() {
     # Reuse the saved probes so every run is measured on the same text. The
@@ -51,6 +70,9 @@ ensure_probes() {
     # read a half-written file. When two jobs race, the loser's "mv -n" is
     # refused, which newer coreutils report as a failure, so that is allowed.
     mkdir -p "${RUNS}"
+    if [ "${THINKING}" = "true" ]; then
+        return 0
+    fi
     if [ ! -f "${RUNS}/probes.json" ] && [ -f results/probes.json ]; then
         cp results/probes.json "${RUNS}/probes.json.tmp.$$"
         mv -n "${RUNS}/probes.json.tmp.$$" "${RUNS}/probes.json" 2>/dev/null || true
@@ -70,7 +92,7 @@ case "${1:-}" in
     prepare)
         ensure_probes
         python -c "from huggingface_hub import snapshot_download; snapshot_download('Qwen/Qwen3-1.7B')"
-        echo "Probes: ${RUNS}/probes.json. Model downloaded."
+        echo "Probes: ${PROBES}. Model downloaded."
         ;;
     base)
         # The base model for this seed, saved in the sdpo run folder.
@@ -80,10 +102,9 @@ case "${1:-}" in
         ;;
     timing)
         for mode in true false; do
-            name="timing_thinking_$([ "${mode}" = true ] && echo on || echo off)"
+            name="timing_${ENGINE}_thinking_$([ "${mode}" = true ] && echo on || echo off)"
             python -m gram_sdpo.training.train --config configs/colab_timing.yaml --override \
-                "rollout.batch_size=${ROLLOUT_BATCH:-8}" "model.enable_thinking=${mode}" \
-                "train.output_dir=${RUNS}/${name}"
+                ${SHARED} "model.enable_thinking=${mode}" "train.output_dir=${RUNS}/${name}"
         done
         python -m gram_sdpo.analysis.timing --runs "${RUNS}" --plan configs/sdpo.yaml
         ;;
