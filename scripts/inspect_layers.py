@@ -4,9 +4,14 @@
 For each layer and each ``loss.gram_norm`` mode it prints: the largest
 activations and their channels, the mean and spread of the Gram matrix's
 off-diagonal values, and how many tokens are nearly one-hot after L2
-normalization. Runs on one T4 with Hugging Face only (no vLLM):
+normalization. Runs on one T4 with Hugging Face only (no vLLM), about 7 GB:
 
-    python scripts/inspect_layers.py --config configs/sdpo.yaml --probes 4
+    python scripts/inspect_layers.py --config configs/sdpo.yaml \
+        --probe-file runs/probes_think.json --probes 8 --layers 3 7 14 21 27 28 \
+        --override model.enable_thinking=true
+
+``bash scripts/run_plan.sh inspect`` runs it with the probes of the current
+thinking mode.
 """
 
 import argparse
@@ -30,8 +35,11 @@ def main() -> None:
     parser.add_argument("--probes", type=int, default=4, help="How many probes to use.")
     parser.add_argument("--layers", type=int, nargs="+", default=[7, 14, 21])
     parser.add_argument("--one-hot", type=float, default=0.9, help="Max |x| of a unit token.")
+    parser.add_argument(
+        "--override", nargs="*", default=[], metavar="SECTION.KEY=VALUE", help="Change settings."
+    )
     args = parser.parse_args()
-    config = load_config(args.config)
+    config = load_config(args.config, args.override)
     saved = json.loads(open(args.probe_file or config.eval.probe_file, encoding="utf-8").read())
     probes = saved["probes"][: args.probes]
     device = "cuda" if torch.cuda.is_available() else "cpu"

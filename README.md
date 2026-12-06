@@ -134,6 +134,7 @@ bash scripts/run_plan.sh timing                # one step each way; projects tot
 bash scripts/run_plan.sh base                  # run first and alone: also writes runs/probes_think.json
 python -m gram_sdpo.analysis.budget_curve --run runs/sdpo_think_jsd --checkpoint base
 CUDA_VISIBLE_DEVICES=0 bash scripts/run_plan.sh sdpo   # then one piece per GPU, in parallel
+CUDA_VISIBLE_DEVICES=3 bash scripts/run_plan.sh inspect # once base has written the probes
 ```
 
 `THINKING=true` adds `_think` to run folder names and measures Gram distance
@@ -150,14 +151,15 @@ shorter limits.
 
 `scripts/inspect_layers.py` checks what `loss.gram_norm` does before a middle
 layer is anchored. On a few saved probes it compares raw and `input_norm`
-hidden states of the base model at layers 7, 14 and 21: the largest
-activations and their channels, the mean and spread of the Gram matrix's
-off-diagonal values, and how many tokens are nearly one-hot after L2
-normalization. It needs only Hugging Face and fits on a T4:
-
-```bash
-python scripts/inspect_layers.py --config configs/sdpo.yaml --probe-file results/probes.json --probes 4
-```
+hidden states of the base model at a few layers: the largest activations and
+their channels, the mean and spread of the Gram matrix's off-diagonal values,
+and how many tokens are nearly one-hot after L2 normalization. It needs only
+Hugging Face and about 7 GB. `bash scripts/run_plan.sh inspect` runs it on the
+probes of the current thinking mode (`INSPECT_PROBES=8`, layers 3, 7, 14, 21,
+27 and 28) and saves the table to `${RUNS}/inspect_layers<suffix>.txt`; it
+stops if `base` has not written the probe file yet.
+`bash scripts/run_plan.sh sdpo_gram 1.0 14` then anchors hidden state 14 only,
+in the run `sdpo_gram_w1.0_l14`.
 
 ## How the pieces connect
 
