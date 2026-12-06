@@ -12,6 +12,7 @@ import torch
 from gram_sdpo.analysis.report import collect_rows, to_markdown, write_report
 from gram_sdpo.analysis.timing import format_summary, project_hours, read_timing_run
 from gram_sdpo.data.data import toy_problems
+from gram_sdpo.evaluation import evaluate as evaluate_module
 from gram_sdpo.evaluation.evaluate import (
     checkpoint_folders,
     evaluate_checkpoint,
@@ -549,6 +550,41 @@ def test_evaluation_report_and_checkpoint_reload(tiny_model, tiny_tokenizer, tin
     assert "heldout_acc_at_k" in to_markdown(rows)
     csv_path, md_path = write_report(run_dir.parent)
     assert csv_path.exists() and md_path.exists()
+
+
+def test_drift_only_skips_the_benchmarks_and_writes_to_its_own_folder(
+    monkeypatch, tiny_model, tiny_tokenizer, tiny_config
+):
+    """--drift-only measures Gram distance per checkpoint and leaves eval/ alone."""
+    run_dir = train(tiny_config, always_correct, tiny_model, tiny_tokenizer, toy_problems(8))
+    tiny_config.eval.benchmarks = ["heldout", "aime24"]  # must not be loaded or sampled
+    monkeypatch.setattr(evaluate_module, "load_config", lambda path, overrides: tiny_config)
+    monkeypatch.setattr(
+        evaluate_module, "load_student", lambda model_config: (tiny_model, tiny_tokenizer, None)
+    )
+    monkeypatch.setattr(
+        evaluate_module, "load_problems", lambda name: toy_problems(12) if name == "toy" else 1 / 0
+    )
+    evaluate_module.main(["--config", "unused.yaml", "--checkpoints", "all", "--drift-only"])
+
+    assert not (run_dir / "eval").exists()
+    files = sorted((run_dir / "drift").glob("*.json"))
+    assert [f.stem for f in files] == ["step-00001", "step-00002"]
+    for path in files:
+        results = json.loads(path.read_text(encoding="utf-8"))
+        assert results["benchmarks"] == {}
+        assert results["gram_distance"] > 0
+        assert results["checkpoint"] == path.stem
+        n_states = tiny_model.get_base_model().config.n_layer + 1
+        assert set(results["drift"]) == {str(i) for i in range(n_states)}
+        fields = {"gram", "gram_std", "cka", "cka_std"}
+        assert all(set(entry) == fields for entry in results["drift"].values())
+    assert collect_rows(run_dir.parent) == []  # the results table reads eval/ only
+
+    # Drift samples nothing, so a different evaluation budget does not block a rerun.
+    tiny_config.eval.max_new_tokens = 16
+    evaluate_module.main(["--config", "unused.yaml", "--checkpoints", "all", "--drift-only"])
+    assert not any((run_dir / "drift").glob("*/"))  # no sample folders
 
 
 def test_report_handles_a_folder_with_no_results(tmp_path):

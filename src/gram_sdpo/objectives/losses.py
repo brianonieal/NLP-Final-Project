@@ -122,6 +122,65 @@ def gram_loss(student_hidden: torch.Tensor, target_hidden: torch.Tensor) -> torc
     return difference.pow(2).mean()
 
 
+def _unbiased_hsic(kx: torch.Tensor, ky: torch.Tensor) -> torch.Tensor:
+    """Unbiased HSIC estimator of Song et al. (2012), Theorem 2.
+
+    Args:
+        kx: Kernel matrix of shape ``(n, n)``.
+        ky: Kernel matrix of the same shape.
+
+    Returns:
+        A scalar tensor. It can be slightly negative, because the estimator
+        is unbiased rather than bounded.
+    """
+    n = kx.shape[0]
+    kx = kx - torch.diag(torch.diagonal(kx))
+    ky = ky - torch.diag(torch.diagonal(ky))
+    trace_term = (kx * ky).sum()
+    sums_term = kx.sum() * ky.sum() / ((n - 1) * (n - 2))
+    cross_term = 2.0 / (n - 2) * (kx.sum(dim=0) @ ky.sum(dim=1))
+    return (trace_term + sums_term - cross_term) / (n * (n - 3))
+
+
+def linear_cka(x: torch.Tensor, y: torch.Tensor) -> torch.Tensor:
+    """Debiased linear CKA between two representations of the same tokens.
+
+    CKA compares the token-by-token similarity structure of two sets of
+    representations. It is 1 when one is a rotation and uniform rescaling of
+    the other, and it can be compared across layers, unlike the Gram
+    distance. The usual estimator is biased upwards when there are not many
+    more tokens than features (unrelated random representations of 256
+    tokens in 2048 dimensions score about 0.9), so this uses the unbiased
+    HSIC estimator instead, which puts unrelated representations near 0.
+
+    Computed in float64. Measurement only: nothing here is trained on.
+
+    Args:
+        x: Tensor of shape ``(tokens, width)``.
+        y: Tensor of shape ``(tokens, other_width)``, the same tokens in order.
+
+    Returns:
+        A scalar float64 tensor, close to the range 0 to 1 but not bounded
+        by it. NaN when either input has no variation across tokens.
+
+    Raises:
+        ValueError: If there are fewer than 4 tokens or the token counts differ.
+    """
+    if x.shape[0] != y.shape[0]:
+        raise ValueError(f"linear_cka needs the same tokens, got {x.shape[0]} and {y.shape[0]}")
+    if x.shape[0] < 4:
+        raise ValueError(f"linear_cka needs at least 4 tokens, got {x.shape[0]}")
+    x = x.detach().double()
+    y = y.detach().double()
+    x = x - x.mean(dim=0, keepdim=True)
+    y = y - y.mean(dim=0, keepdim=True)
+    kx, ky = x @ x.T, y @ y.T
+    self_x, self_y = _unbiased_hsic(kx, kx), _unbiased_hsic(ky, ky)
+    if self_x <= 0 or self_y <= 0:
+        return torch.tensor(float("nan"), dtype=torch.float64)
+    return _unbiased_hsic(kx, ky) / torch.sqrt(self_x * self_y)
+
+
 def sample_token_indices(
     n_tokens: int, n_sample: int, generator: torch.Generator | None = None
 ) -> torch.Tensor:
