@@ -38,6 +38,12 @@ The LR scheduler advances only on steps that trained on something.
 
 - `analysis/timing.py` reads the metric keys in `train_log.jsonl`. Rename them in
   both places.
+- Solution metrics per step (tokenization only, no extra forward passes):
+  `solutions_from_self`, `solutions_from_group` (attempts given an s, by
+  source), `mean_solution_tokens` (s as the teacher sees it, 0.0 if none),
+  `max_teacher_input_tokens` (teacher prompt + response after
+  `train_max_tokens`), `attempts_skipped_context`. They use the shared helpers in
+  `objectives/sdpo.py`.
 - `evaluation/evaluate.py` imports `ScoreFn` and `_mean` from here. Don't remove them.
 - `tests/test_pipeline.py` monkeypatches `train` in this module to test `main()`.
 

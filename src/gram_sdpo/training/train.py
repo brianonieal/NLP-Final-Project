@@ -30,7 +30,13 @@ from gram_sdpo.data.data import (
 from gram_sdpo.modeling.modeling import load_adapter_weights, load_student, release_gpu_cache
 from gram_sdpo.modeling.rollout import sample_responses
 from gram_sdpo.modeling.vllm_engine import make_sampler
-from gram_sdpo.objectives.sdpo import choose_solution, example_losses
+from gram_sdpo.objectives.sdpo import (
+    choose_solution,
+    example_losses,
+    fits_context,
+    teacher_prompt_ids,
+    teacher_solution,
+)
 from gram_sdpo.scoring.scoring import epistemic_token_count, is_correct
 from gram_sdpo.utils.logging_utils import configure_logging, get_logger
 
@@ -72,7 +78,14 @@ def train_step(
     Returns:
         Metrics for the step: accuracy, response length, uncertainty-word
         count, how many attempts were trained on, sampling speed, peak GPU
-        memory, and the mean of each loss.
+        memory, and the mean of each loss. For the solutions ``s``: how many
+        attempts got their own attempt or a group member's
+        (``solutions_from_self``, ``solutions_from_group``), the mean length
+        of ``s`` as the self-teacher sees it (``mean_solution_tokens``), the
+        longest self-teacher input (``max_teacher_input_tokens``, prompt plus
+        response cut at ``loss.train_max_tokens``), and how many attempts
+        were dropped because that input exceeds the model's context
+        (``attempts_skipped_context``). These come from tokenization alone.
     """
     prompts = [
         render_prompt(tokenizer, student_messages(q.question), config.model.enable_thinking)
@@ -104,6 +117,10 @@ def train_step(
     markers: list[float] = []
     unfinished = 0
     questions_without_solution = 0
+    sources = {"self": 0, "group": 0}
+    solution_tokens: list[float] = []
+    max_teacher_input = 0
+    skipped_context = 0
     for problem, group in zip(questions, groups, strict=True):
         correct = [score_fn(rollout.text, problem.answer) for rollout in group]
         scores.extend(float(ok) for ok in correct)
@@ -114,8 +131,21 @@ def train_step(
             questions_without_solution += 1
             continue
         for index, rollout in enumerate(group):
-            solution = choose_solution(group, correct, index, rng)
+            chosen = choose_solution(group, correct, index, rng)
+            if chosen is None:
+                continue
+            solution, source = chosen
             examples.append((problem, rollout.token_ids, solution))
+            # Logging only: the same helpers example_losses uses, so the
+            # numbers describe what the self-teacher actually reads.
+            sources[source] += 1
+            seen = teacher_solution(config, solution)
+            solution_tokens.append(float(len(tokenizer(seen, add_special_tokens=False).input_ids)))
+            teacher_prompt = teacher_prompt_ids(tokenizer, config, problem.question, solution)
+            response = rollout.token_ids[: config.loss.train_max_tokens]
+            max_teacher_input = max(max_teacher_input, len(teacher_prompt) + len(response))
+            if not fits_context(model, teacher_prompt, response):
+                skipped_context += 1
 
     model.train()
     optimizer.zero_grad(set_to_none=True)
@@ -145,6 +175,11 @@ def train_step(
         "unfinished_fraction": unfinished / max(1, len(scores)),
         "questions_without_solution": float(questions_without_solution),
         "attempts_trained": float(used),
+        "solutions_from_self": float(sources["self"]),
+        "solutions_from_group": float(sources["group"]),
+        "mean_solution_tokens": _mean(solution_tokens),
+        "max_teacher_input_tokens": float(max_teacher_input),
+        "attempts_skipped_context": float(skipped_context),
         "sampling_seconds": round(sampling_seconds, 2),
         "sampled_tokens_per_second": sum(lengths) / max(sampling_seconds, 1e-9),
         "peak_gpu_gb": torch.cuda.max_memory_allocated() / 1e9

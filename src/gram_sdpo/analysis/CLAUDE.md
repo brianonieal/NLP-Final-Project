@@ -17,7 +17,10 @@ Run them with:
 - `report.py` reads the eval JSON written by `evaluation/evaluate.py`.
   `BASE_COLUMNS` and `BENCHMARK_METRICS` choose the columns.
 - `timing.py` reads the last line of `timing_*/train_log.jsonl` and the run's
-  `config.yaml`, both written by `training/train.py`.
+  `config.yaml`, both written by `training/train.py`. `format_summary` reads the
+  solution metrics (`solutions_from_self`, `solutions_from_group`,
+  `mean_solution_tokens`, `max_teacher_input_tokens`) and
+  `questions_without_solution` with `.get()` defaults, so older logs still print.
 
 ## Hard-coded plan numbers
 

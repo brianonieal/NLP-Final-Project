@@ -32,7 +32,12 @@ from gram_sdpo.objectives.sdpo import (
     gram_distance,
 )
 from gram_sdpo.training import train as train_module
-from gram_sdpo.training.train import TRAINER_STATE_FILE, latest_checkpoint, train
+from gram_sdpo.training.train import (
+    TRAINER_STATE_FILE,
+    latest_checkpoint,
+    train,
+    train_step,
+)
 
 
 def always_correct(response: str, truth: str) -> bool:
@@ -124,8 +129,8 @@ def test_choose_solution_follows_the_self_teacher_template():
     """A correct attempt is its own solution. A failed one borrows from its group."""
     group = [Rollout("wrong", [3], True), Rollout("right", [4], True)]
     rng = random.Random(0)
-    assert choose_solution(group, [False, True], 1, rng) == "right"
-    assert choose_solution(group, [False, True], 0, rng) == "right"
+    assert choose_solution(group, [False, True], 1, rng) == ("right", "self")
+    assert choose_solution(group, [False, True], 0, rng) == ("right", "group")
     assert choose_solution(group, [False, False], 0, rng) is None
 
 
@@ -461,6 +466,58 @@ def test_training_skips_questions_with_no_correct_rollout(tiny_model, tiny_token
     assert record["questions_without_solution"] == 2
 
 
+def every_other_correct():
+    """A stand-in scorer that marks the first, third, ... call correct.
+
+    With two rollouts per question, each group then has one correct attempt
+    (its own solution) and one failed attempt (which borrows from the group).
+    """
+    calls = {"n": 0}
+
+    def score(response: str, truth: str) -> bool:
+        """Alternate correct and wrong, starting with correct."""
+        calls["n"] += 1
+        return calls["n"] % 2 == 1
+
+    return score
+
+
+def run_one_step(model, tokenizer, config) -> dict[str, float]:
+    """Run train_step once on two toy questions."""
+    trainable = [p for p in model.parameters() if p.requires_grad]
+    optimizer = torch.optim.AdamW(trainable, lr=config.train.learning_rate)
+    return train_step(
+        model,
+        tokenizer,
+        optimizer,
+        config,
+        toy_problems(2),
+        every_other_correct(),
+        random.Random(0),
+        torch.Generator().manual_seed(0),
+    )
+
+
+def test_train_step_logs_where_solutions_came_from(tiny_model, tiny_tokenizer, tiny_config):
+    """Each attempt given an s is counted once by source, and s's length is logged."""
+    metrics = run_one_step(tiny_model, tiny_tokenizer, tiny_config)
+    assert metrics["solutions_from_self"] == 2
+    assert metrics["solutions_from_group"] == 2
+    assert metrics["solutions_from_self"] + metrics["solutions_from_group"] == 4
+    assert metrics["questions_without_solution"] == 0
+    assert metrics["mean_solution_tokens"] > 0
+    assert metrics["max_teacher_input_tokens"] > metrics["mean_solution_tokens"]
+    assert metrics["attempts_skipped_context"] == 0
+
+
+def test_train_step_counts_attempts_skipped_for_context(tiny_model, tiny_tokenizer, tiny_config):
+    """When no self-teacher input fits the context, every attempt is counted and none trained."""
+    tiny_model.config.n_positions = 10
+    metrics = run_one_step(tiny_model, tiny_tokenizer, tiny_config)
+    assert metrics["attempts_skipped_context"] == 4
+    assert metrics["attempts_trained"] == 0
+
+
 def test_evaluation_report_and_checkpoint_reload(tiny_model, tiny_tokenizer, tiny_config, tmp_path):
     """A trained checkpoint can be reloaded, evaluated, and reported."""
     run_dir = train(tiny_config, always_correct, tiny_model, tiny_tokenizer, toy_problems(8))
@@ -546,6 +603,30 @@ def test_timing_summary_scales_one_step_to_the_plan(tiny_model, tiny_tokenizer, 
     summary = format_summary("timing_x", metrics, hours)
     assert "projected: one training run" in summary
     assert f"~{4 * hours['train_hours'] + 9 * hours['eval_hours']:.0f} hours" in summary
+
+
+def test_timing_summary_reads_a_log_without_the_solution_keys():
+    """A log line written before the solution metrics existed still prints."""
+    old_line = {
+        "train_accuracy": 0.25,
+        "mean_response_tokens": 4000.0,
+        "mean_epistemic_tokens": 3.0,
+        "unfinished_fraction": 0.97,
+        "questions_without_solution": 14.0,
+        "attempts_trained": 16.0,
+        "sampling_seconds": 580.0,
+        "sampled_tokens_per_second": 900.0,
+        "peak_gpu_gb": 30.0,
+        "seconds": 900.0,
+        "step": 1,
+        "questions": 16,
+        "attempts": 128,
+    }
+    summary = format_summary("timing_old", old_line, {"train_hours": 1.0, "eval_hours": 1.0})
+    assert "14 of 16 questions" in summary
+    assert "solutions from own attempt / from group: 0 / 0" in summary
+    assert "mean solution tokens" in summary
+    assert "longest teacher input" in summary
 
 
 def test_timing_summary_handles_a_run_with_no_log(tmp_path):

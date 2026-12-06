@@ -30,7 +30,7 @@ logger = get_logger(__name__)
 
 def choose_solution(
     group: list[Rollout], correct: list[bool], index: int, rng: random.Random
-) -> str | None:
+) -> tuple[str, str] | None:
     """Pick the correct rollout the self-teacher will see for one attempt.
 
     This follows the self-teacher template of Hübotter et al. (2026): a
@@ -44,12 +44,48 @@ def choose_solution(
         rng: Random source for choosing among several correct rollouts.
 
     Returns:
-        The solution text, or ``None`` when no rollout in the group was correct.
+        ``(text, source)``: the solution text and where it came from,
+        ``"self"`` when the attempt was correct and is its own solution, or
+        ``"group"`` when it was borrowed from another correct rollout. ``None``
+        when no rollout in the group was correct.
     """
     if correct[index]:
-        return group[index].text
+        return group[index].text, "self"
     candidates = [rollout.text for rollout, ok in zip(group, correct, strict=True) if ok]
-    return rng.choice(candidates) if candidates else None
+    return (rng.choice(candidates), "group") if candidates else None
+
+
+def teacher_solution(config: Config, solution: str) -> str:
+    """Return the solution text exactly as the self-teacher sees it.
+
+    Args:
+        config: The run configuration.
+        solution: Text of a correct rollout.
+
+    Returns:
+        The solution, with its thinking removed unless
+        ``loss.solution_includes_thinking`` is set.
+    """
+    if config.loss.solution_includes_thinking:
+        return solution
+    return strip_thinking(solution)
+
+
+def teacher_prompt_ids(tokenizer: Any, config: Config, question: str, solution: str) -> list[int]:
+    """Return the token ids of the self-teacher's prompt for one solution.
+
+    Args:
+        tokenizer: The student's tokenizer.
+        config: The run configuration.
+        question: The problem text.
+        solution: Text of a correct rollout, before ``teacher_solution``.
+
+    Returns:
+        The rendered prompt holding the question and the solution as the
+        self-teacher sees it.
+    """
+    messages = teacher_messages(question, teacher_solution(config, solution))
+    return encode_prompt(tokenizer, messages, config.model.enable_thinking)
 
 
 def context_limit(model: Any) -> int:
@@ -59,6 +95,11 @@ def context_limit(model: Any) -> int:
         if isinstance(value, int) and value > 0:
             return value
     return 1_000_000
+
+
+def fits_context(model: Any, teacher_prompt: list[int], response: list[int]) -> bool:
+    """Check that the self-teacher's prompt plus the response fits the model's context."""
+    return len(teacher_prompt) + len(response) <= context_limit(model)
 
 
 def encode_prompt(
@@ -123,7 +164,7 @@ def example_losses(
         config: The run configuration.
         question: The problem text ``x``.
         response_ids: Tokens of the student's sampled response ``y``.
-        solution: Text of a correct rollout ``s``.
+        solution: Text of a correct rollout ``s``, before ``teacher_solution``.
         generator: Random generator for the Gram token sample.
 
     Returns:
@@ -133,16 +174,15 @@ def example_losses(
         would not fit in the model's context.
     """
     loss_config = config.loss
-    thinking = config.model.enable_thinking
-    if not loss_config.solution_includes_thinking:
-        solution = strip_thinking(solution)
     response = response_ids[: loss_config.train_max_tokens]
     if len(response) < 2:
         return None
 
-    student_prompt = encode_prompt(tokenizer, student_messages(question), thinking)
-    teacher_prompt = encode_prompt(tokenizer, teacher_messages(question, solution), thinking)
-    if len(teacher_prompt) + len(response) > context_limit(model):
+    student_prompt = encode_prompt(
+        tokenizer, student_messages(question), config.model.enable_thinking
+    )
+    teacher_prompt = teacher_prompt_ids(tokenizer, config, question, solution)
+    if not fits_context(model, teacher_prompt, response):
         logger.debug("Skipping an example: self-teacher input exceeds the context limit")
         return None
 
