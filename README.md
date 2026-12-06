@@ -120,18 +120,25 @@ GPU memory while the training passes run.
 ```bash
 pip install -e ".[vllm]"                      # on the GPU machine
 
-export RUNS=runs THINKING=true ENGINE=vllm
+export RUNS=runs THINKING=true ENGINE=vllm DIVERGENCE=jsd
 bash scripts/run_plan.sh prepare
 bash scripts/run_plan.sh timing                # one step each way; projects total run time
-bash scripts/run_plan.sh base                  # writes runs/sdpo_think/eval/base.json
-bash scripts/run_plan.sh sdpo                  # Experiment 1
+bash scripts/run_plan.sh base                  # run first and alone: also writes runs/probes_think.json
+python -m gram_sdpo.analysis.budget_curve --run runs/sdpo_think_jsd --checkpoint base
+CUDA_VISIBLE_DEVICES=0 bash scripts/run_plan.sh sdpo   # then one piece per GPU, in parallel
 ```
 
 `THINKING=true` adds `_think` to run folder names and measures Gram distance
 on new thinking-on probes (`runs/probes_think.json`). The saved
 `results/probes.json` was sampled with thinking off and is used only for
-thinking-off runs. `ROLLOUT_TOKENS`, `EVAL_TOKENS`, and `TRAIN_TOKENS` change
-the response limits, and `VLLM_MEM` sets vLLM's share of GPU memory.
+thinking-off runs. `ROLLOUT_TOKENS` and `TRAIN_TOKENS` change the training
+limits, and `VLLM_MEM` sets vLLM's share of GPU memory while training.
+Evaluation gets its own settings: `EVAL_TOKENS` (32768 with thinking on),
+`EVAL_VLLM_MEM` (0.85), and `EVAL_K`. Evaluation saves every sample to
+`<run>/eval/<checkpoint>/<benchmark>.jsonl.gz`, resumes per benchmark, and
+stops if an existing result was made with another `max_new_tokens`.
+`budget_curve` reads those samples and shows Acc@k as it would have been at
+shorter limits.
 
 ## How the pieces connect
 
