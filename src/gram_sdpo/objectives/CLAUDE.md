@@ -5,7 +5,7 @@ The loss terms: this project's research contribution. Imports `config`, `data`,
 
 | File | Contents |
 | --- | --- |
-| `losses.py` | `token_divergence` (`"kl"` / `"jsd"`, optional top-K + tail bin), `gram_matrix`, `gram_loss`, `sample_token_indices` |
+| `losses.py` | `token_divergence` (`"kl"` / `"jsd"`, optional top-K + tail bin), `gram_matrix`, `gram_loss`, `linear_cka` (debiased), `sample_token_indices` |
 | `sdpo.py` | `choose_solution`, `encode_prompt`, `forward_response`, `context_limit`, `example_losses`, `gram_distance` |
 
 `losses.py` works on plain tensors and is tested without a model (`tests/test_losses.py`).
@@ -41,5 +41,10 @@ hidden states come from pass 2.
   random correct rollout from its group. It returns `None` if none are correct.
 - `gram_distance` (Experiment 1's drift measure) uses the same layers and token
   count as the loss, with a fixed `manual_seed(0)` sample.
+- `linear_cka` is measurement only (detached, float64). It uses the unbiased
+  HSIC estimator (Song et al. 2012), so unrelated representations score near 0
+  even with fewer tokens than features; it can be slightly negative. It is not
+  wired into evaluation yet: the per-layer drift scan comes with the
+  `forward_response()` normalization (proposed-changes log, entries 7 and 8).
 - `config.validate()` limits `divergence` to `{"kl", "jsd"}` and `gram_target` to
   `{"base", "teacher"}`.

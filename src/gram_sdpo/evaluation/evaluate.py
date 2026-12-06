@@ -5,7 +5,9 @@ Run it with ``python -m gram_sdpo.evaluation.evaluate --config configs/<file>.ya
 Each checkpoint gets one JSON file under ``<run folder>/eval``, and every
 sampled response is saved under ``<run folder>/eval/<checkpoint>/``, one
 gzipped JSONL file per benchmark. A benchmark whose sample file is already
-complete is not sampled again, so an interrupted evaluation resumes.
+complete is not sampled again, so an interrupted evaluation resumes. With
+``--drift-only`` the benchmarks are skipped and only the drift from the base
+model is measured on the probes; those files go to ``<run folder>/drift``.
 """
 
 from __future__ import annotations
@@ -88,6 +90,20 @@ def check_budget(result_file: Path, config: Config) -> None:
         )
 
 
+def heldout_problems(config: Config) -> list[Problem]:
+    """Return the in-domain test split, which also supplies the probes.
+
+    Args:
+        config: The run configuration.
+
+    Returns:
+        The held-out problems from ``split_train_heldout``.
+    """
+    all_train = load_problems(config.data.train_dataset)
+    _, heldout = split_train_heldout(all_train, config.data.heldout_size, config.data.seed)
+    return heldout
+
+
 def benchmark_problems(config: Config) -> tuple[dict[str, list[Problem]], list[Problem]]:
     """Load the problems for every benchmark in the config.
 
@@ -99,8 +115,7 @@ def benchmark_problems(config: Config) -> tuple[dict[str, list[Problem]], list[P
         problems, cut to ``eval.max_problems`` when that is set. ``heldout``
         is the full in-domain test split, which also supplies the probes.
     """
-    all_train = load_problems(config.data.train_dataset)
-    _, heldout = split_train_heldout(all_train, config.data.heldout_size, config.data.seed)
+    heldout = heldout_problems(config)
     benchmarks: dict[str, list[Problem]] = {}
     for name in config.eval.benchmarks:
         problems = heldout if name == "heldout" else load_problems(name)
@@ -377,6 +392,12 @@ def main(argv: list[str] | None = None) -> None:
         help="Evaluate again, and sample every benchmark again, even when a checkpoint "
         "already has a result file or saved samples.",
     )
+    parser.add_argument(
+        "--drift-only",
+        action="store_true",
+        help="Skip the benchmarks and only measure drift from the base model on the "
+        "probes. Results go to <run>/drift instead of <run>/eval.",
+    )
     args = parser.parse_args(argv)
     config = load_config(args.config, args.override)
     run_dir = Path(config.train.output_dir)
@@ -386,25 +407,31 @@ def main(argv: list[str] | None = None) -> None:
     if None in folders[1:]:
         raise ValueError("'base' must be the first checkpoint, before any adapter is loaded.")
     # vLLM starts first, while the GPU is still empty, so it can claim its share.
-    sampler = make_sampler(config)
+    # --drift-only never samples, so it never starts vLLM.
+    sampler = None if args.drift_only else make_sampler(config)
     model, tokenizer, _ = load_student(config.model)
-    benchmarks, heldout = benchmark_problems(config)
+    if args.drift_only:
+        # No benchmarks: evaluate_checkpoint then only measures drift on the probes.
+        benchmarks, heldout = {}, heldout_problems(config)
+    else:
+        benchmarks, heldout = benchmark_problems(config)
     probes = load_or_build_probes(model, tokenizer, config, heldout, sampler)
 
-    out_dir = run_dir / "eval"
+    out_dir = run_dir / ("drift" if args.drift_only else "eval")
     out_dir.mkdir(parents=True, exist_ok=True)
     for folder in folders:
         name = "base" if folder is None else folder.name
         out_file = out_dir / f"{name}.json"
         if out_file.exists() and not args.force:
-            check_budget(out_file, config)
+            if not args.drift_only:  # drift samples nothing, so the budget does not apply
+                check_budget(out_file, config)
             logger.info("Skipping %s: %s already exists", name, out_file)
             continue
         if folder is not None:
             load_adapter_weights(model, folder)
         if sampler is not None:
             sampler.use_adapter(folder)
-        logger.info("Evaluating %s", name)
+        logger.info("%s %s", "Measuring drift for" if args.drift_only else "Evaluating", name)
         results = evaluate_checkpoint(
             model,
             tokenizer,

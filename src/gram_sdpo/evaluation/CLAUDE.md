@@ -5,9 +5,11 @@ and `utils` (including `utils/samples.py`), plus `ScoreFn` and `_mean` from `tra
 
 | File | Contents |
 | --- | --- |
-| `evaluate.py` | `eval_settings`, `check_budget`, `benchmark_problems`, `sample_benchmark`, `evaluate_benchmark`, `load_or_build_probes`, `evaluate_checkpoint`, `checkpoint_folders`, `main` |
+| `evaluate.py` | `eval_settings`, `check_budget`, `heldout_problems`, `benchmark_problems`, `sample_benchmark`, `evaluate_benchmark`, `load_or_build_probes`, `evaluate_checkpoint`, `checkpoint_folders`, `main` |
 
 Run it with `python -m gram_sdpo.evaluation.evaluate --config C --checkpoints base step-00020 ...`.
+Add `--drift-only` to skip the benchmarks and only measure drift on the probes
+(cheap, so `--checkpoints all` gives the drift curve over training).
 
 ## Metrics
 
@@ -35,6 +37,11 @@ Run it with `python -m gram_sdpo.evaluation.evaluate --config C --checkpoints ba
   complete file with the same problems, k, and budget is reused instead of
   sampled again, unless `--force`. Benchmark metrics are always computed from
   the records by `sample_metrics`.
+- `--drift-only` writes `<run>/drift/<checkpoint>.json` (same keys, empty
+  `benchmarks`) and loads only the held-out split, for the probes. It never
+  starts vLLM, saves no samples, and skips `check_budget`, since it samples
+  nothing. It never touches `<run>/eval`, so a later full evaluation is not
+  skipped, and `analysis/report.py` does not read it.
 - The output JSON keys (`benchmarks.<name>.<metric>`, `gram_distance`, `run`,
   `checkpoint`, `step`, `gram_weight`, `kl_weight`, `seed`) are read by
   `analysis/report.py`.
