@@ -6,6 +6,7 @@ Helpers every other subpackage may import. Must not import anything else from
 | File | Contents |
 | --- | --- |
 | `logging_utils.py` | `get_logger`, `configure_logging`, `PACKAGE_LOGGER_NAME`, `LOG_FORMAT`, `DATE_FORMAT` |
+| `samples.py` | Saved evaluation samples: `samples_file`, `write_samples`, `read_samples`, `sample_metrics`, `is_complete`. Written by `evaluation/evaluate.py`, read by `analysis/budget_curve.py`. No torch. |
 
 ## Rules
 

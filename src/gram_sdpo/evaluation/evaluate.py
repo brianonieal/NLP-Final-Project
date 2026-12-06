@@ -2,7 +2,10 @@
 """Evaluation: Acc@k, response length, uncertainty words, and Gram distance.
 
 Run it with ``python -m gram_sdpo.evaluation.evaluate --config configs/<file>.yaml``.
-Each checkpoint gets one JSON file under ``<run folder>/eval``.
+Each checkpoint gets one JSON file under ``<run folder>/eval``, and every
+sampled response is saved under ``<run folder>/eval/<checkpoint>/``, one
+gzipped JSONL file per benchmark. A benchmark whose sample file is already
+complete is not sampled again, so an interrupted evaluation resumes.
 """
 
 from __future__ import annotations
@@ -29,8 +32,62 @@ from gram_sdpo.objectives.sdpo import gram_distance
 from gram_sdpo.scoring.scoring import epistemic_token_count, is_correct
 from gram_sdpo.training.train import ScoreFn, _mean
 from gram_sdpo.utils.logging_utils import configure_logging, get_logger
+from gram_sdpo.utils.samples import (
+    is_complete,
+    read_samples,
+    sample_metrics,
+    samples_file,
+    write_samples,
+)
 
 logger = get_logger(__name__)
+
+# The response budget of result files written before the budget was recorded.
+LEGACY_MAX_NEW_TOKENS = 4096
+
+
+class BudgetMismatchError(RuntimeError):
+    """An existing result file was made with a different response budget."""
+
+
+def eval_settings(config: Config) -> dict[str, Any]:
+    """Return the sampling settings that every result file records.
+
+    Args:
+        config: The run configuration.
+
+    Returns:
+        ``max_new_tokens``, ``samples_per_problem``, ``temperature``,
+        ``top_p``, and ``top_k`` from ``config.eval``.
+    """
+    return {
+        "max_new_tokens": config.eval.max_new_tokens,
+        "samples_per_problem": config.eval.samples_per_problem,
+        "temperature": config.eval.temperature,
+        "top_p": config.eval.top_p,
+        "top_k": config.eval.top_k,
+    }
+
+
+def check_budget(result_file: Path, config: Config) -> None:
+    """Refuse to skip a result file that was made with another response budget.
+
+    Args:
+        result_file: An existing ``<run>/eval/<checkpoint>.json``.
+        config: The run configuration.
+
+    Raises:
+        BudgetMismatchError: When the file's ``max_new_tokens`` (4096 when the
+            file does not record one) differs from ``eval.max_new_tokens``.
+    """
+    saved = json.loads(result_file.read_text(encoding="utf-8"))
+    budget = saved.get("max_new_tokens", LEGACY_MAX_NEW_TOKENS)
+    if budget != config.eval.max_new_tokens:
+        raise BudgetMismatchError(
+            f"{result_file} was evaluated with max_new_tokens={budget}, but this run asks for "
+            f"eval.max_new_tokens={config.eval.max_new_tokens}. Its numbers are not comparable. "
+            "Pass --force to evaluate it again, or move the file away."
+        )
 
 
 def benchmark_problems(config: Config) -> tuple[dict[str, list[Problem]], list[Problem]]:
@@ -53,15 +110,15 @@ def benchmark_problems(config: Config) -> tuple[dict[str, list[Problem]], list[P
     return benchmarks, heldout
 
 
-def evaluate_benchmark(
+def sample_benchmark(
     model: Any,
     tokenizer: Any,
     config: Config,
     problems: list[Problem],
     score_fn: ScoreFn,
     sampler: Any | None = None,
-) -> dict[str, float]:
-    """Score the model on one benchmark.
+) -> list[dict[str, Any]]:
+    """Sample k responses per problem and score each one.
 
     Args:
         model: The model to evaluate.
@@ -72,13 +129,8 @@ def evaluate_benchmark(
         sampler: Optional ``VllmSampler``, already pointed at the checkpoint.
 
     Returns:
-        ``acc_at_k`` (accuracy averaged over the k samples of each problem,
-        then over problems), ``pass_at_k`` (share of problems with at least
-        one correct sample), mean response length in tokens, mean
-        uncertainty-word count, and the share of responses cut off by the
-        token limit.
+        One record per sample in the format of ``utils/samples.py``.
     """
-    k = config.eval.samples_per_problem
     prompts = [
         render_prompt(tokenizer, student_messages(p.question), config.model.enable_thinking)
         for p in problems
@@ -87,7 +139,7 @@ def evaluate_benchmark(
         model,
         tokenizer,
         prompts,
-        n_per_prompt=k,
+        n_per_prompt=config.eval.samples_per_problem,
         max_new_tokens=config.eval.max_new_tokens,
         temperature=config.eval.temperature,
         top_p=config.eval.top_p,
@@ -95,23 +147,64 @@ def evaluate_benchmark(
         batch_size=config.eval.batch_size,
         sampler=sampler,
     )
-    per_problem_accuracy, solved, lengths, markers, unfinished = [], [], [], [], []
-    for problem, group in zip(problems, groups, strict=True):
-        correct = [score_fn(rollout.text, problem.answer) for rollout in group]
-        per_problem_accuracy.append(_mean([float(ok) for ok in correct]))
-        solved.append(float(any(correct)))
-        lengths.extend(float(len(rollout.token_ids)) for rollout in group)
-        markers.extend(float(epistemic_token_count(rollout.text)) for rollout in group)
-        unfinished.extend(float(not rollout.finished) for rollout in group)
-    return {
-        "k": float(k),
-        "problems": float(len(problems)),
-        "acc_at_k": _mean(per_problem_accuracy),
-        "pass_at_k": _mean(solved),
-        "mean_response_tokens": _mean(lengths),
-        "mean_epistemic_tokens": _mean(markers),
-        "unfinished_fraction": _mean(unfinished),
-    }
+    return [
+        {
+            "problem": problem_index,
+            "sample": sample_index,
+            "tokens": len(rollout.token_ids),
+            "finished": rollout.finished,
+            "correct": bool(score_fn(rollout.text, problem.answer)),
+            "epistemic": epistemic_token_count(rollout.text),
+            "max_new_tokens": config.eval.max_new_tokens,
+            "text": rollout.text,
+        }
+        for problem_index, (problem, group) in enumerate(zip(problems, groups, strict=True))
+        for sample_index, rollout in enumerate(group)
+    ]
+
+
+def evaluate_benchmark(
+    model: Any,
+    tokenizer: Any,
+    config: Config,
+    problems: list[Problem],
+    score_fn: ScoreFn,
+    sampler: Any | None = None,
+    sample_path: Path | None = None,
+    resume: bool = True,
+) -> dict[str, float]:
+    """Score the model on one benchmark, reusing saved samples when they match.
+
+    Args:
+        model: The model to evaluate.
+        tokenizer: Its tokenizer.
+        config: The run configuration.
+        problems: The benchmark's problems.
+        score_fn: ``(response, reference answer) -> correct``.
+        sampler: Optional ``VllmSampler``, already pointed at the checkpoint.
+        sample_path: Where to save the samples. ``None`` saves nothing.
+        resume: Reuse a complete sample file at ``sample_path`` when it has
+            the same problems, k, and budget, instead of sampling again.
+
+    Returns:
+        ``acc_at_k`` (accuracy averaged over the k samples of each problem,
+        then over problems), ``pass_at_k`` (share of problems with at least
+        one correct sample), mean response length in tokens, mean
+        uncertainty-word count, and the share of responses cut off by the
+        token limit.
+    """
+    k = config.eval.samples_per_problem
+    if resume and sample_path is not None and sample_path.exists():
+        records = read_samples(sample_path)
+        if is_complete(records, len(problems), k, config.eval.max_new_tokens):
+            logger.info("Reusing %d saved samples from %s", len(records), sample_path)
+            return sample_metrics(records)
+        logger.warning("%s is for other settings. Sampling again.", sample_path)
+    records = sample_benchmark(model, tokenizer, config, problems, score_fn, sampler)
+    if sample_path is not None:
+        write_samples(sample_path, records)
+        logger.info("Saved %d samples to %s", len(records), sample_path)
+    return sample_metrics(records)
 
 
 def load_or_build_probes(
@@ -193,6 +286,8 @@ def evaluate_checkpoint(
     probes: list[dict[str, Any]],
     score_fn: ScoreFn = is_correct,
     sampler: Any | None = None,
+    samples_dir: Path | None = None,
+    resume: bool = True,
 ) -> dict[str, Any]:
     """Evaluate the model as it stands on every benchmark and on the probes.
 
@@ -204,15 +299,20 @@ def evaluate_checkpoint(
         probes: Fixed responses for the Gram-distance measure.
         score_fn: Answer checker. Tests pass a stand-in.
         sampler: Optional ``VllmSampler``, already pointed at the checkpoint.
+        samples_dir: Folder for one sample file per benchmark, usually
+            ``<run>/eval/<checkpoint>``. ``None`` saves no samples.
+        resume: Reuse complete, matching sample files in ``samples_dir``.
 
     Returns:
-        ``{"benchmarks": {name: metrics}, "gram_distance": float}``.
+        ``{"benchmarks": {name: metrics}, "gram_distance": float}`` plus the
+        sampling settings from ``eval_settings``.
     """
     torch.manual_seed(config.train.seed)
-    results: dict[str, Any] = {"benchmarks": {}}
+    results: dict[str, Any] = {"benchmarks": {}, **eval_settings(config)}
     for name, problems in benchmarks.items():
+        sample_path = None if samples_dir is None else samples_file(samples_dir, name)
         results["benchmarks"][name] = evaluate_benchmark(
-            model, tokenizer, config, problems, score_fn, sampler
+            model, tokenizer, config, problems, score_fn, sampler, sample_path, resume
         )
         logger.info("%s: Acc@k %.3f", name, results["benchmarks"][name]["acc_at_k"])
     distances = [
@@ -276,7 +376,8 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument(
         "--force",
         action="store_true",
-        help="Evaluate again even when a checkpoint already has a result file.",
+        help="Evaluate again, and sample every benchmark again, even when a checkpoint "
+        "already has a result file or saved samples.",
     )
     args = parser.parse_args(argv)
     config = load_config(args.config, args.override)
@@ -298,6 +399,7 @@ def main(argv: list[str] | None = None) -> None:
         name = "base" if folder is None else folder.name
         out_file = out_dir / f"{name}.json"
         if out_file.exists() and not args.force:
+            check_budget(out_file, config)
             logger.info("Skipping %s: %s already exists", name, out_file)
             continue
         if folder is not None:
@@ -305,7 +407,16 @@ def main(argv: list[str] | None = None) -> None:
         if sampler is not None:
             sampler.use_adapter(folder)
         logger.info("Evaluating %s", name)
-        results = evaluate_checkpoint(model, tokenizer, config, benchmarks, probes, sampler=sampler)
+        results = evaluate_checkpoint(
+            model,
+            tokenizer,
+            config,
+            benchmarks,
+            probes,
+            sampler=sampler,
+            samples_dir=out_dir / name,
+            resume=not args.force,
+        )
         results.update(
             run=run_dir.name,
             checkpoint=name,
