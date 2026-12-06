@@ -34,7 +34,10 @@ Run them with:
   `tokens <= C`, otherwise unfinished and wrong. Caps above the sampled budget
   are skipped.
 - `timing.py` reads the last line of `timing_*/train_log.jsonl` and the run's
-  `config.yaml`, both written by `training/train.py`.
+  `config.yaml`, both written by `training/train.py`. `format_summary` reads the
+  solution metrics (`solutions_from_self`, `solutions_from_group`,
+  `mean_solution_tokens`, `max_teacher_input_tokens`) and
+  `questions_without_solution` with `.get()` defaults, so older logs still print.
 
 ## Hard-coded plan numbers
 

@@ -6,7 +6,7 @@ The loss terms: this project's research contribution. Imports `config`, `data`,
 | File | Contents |
 | --- | --- |
 | `losses.py` | `token_divergence` (`"kl"` / `"jsd"`, optional top-K + tail bin), `gram_matrix`, `gram_loss`, `linear_cka` (debiased), `sample_token_indices` |
-| `sdpo.py` | `choose_solution`, `encode_prompt`, `input_norm`, `forward_response`, `context_limit`, `example_losses`, `gram_distance`, `hidden_state_count`, `layer_drift` |
+| `sdpo.py` | `choose_solution`, `teacher_solution`, `teacher_prompt_ids`, `encode_prompt`, `input_norm`, `forward_response`, `context_limit`, `fits_context`, `example_losses`, `gram_distance`, `hidden_state_count`, `layer_drift` |
 
 `losses.py` works on plain tensors and is tested without a model (`tests/test_losses.py`).
 
@@ -48,7 +48,12 @@ hidden states come from pass 2.
 - `example_losses` returns `None` (skip) when the response has fewer than 2
   tokens or the teacher input exceeds the context.
 - `choose_solution`: a correct attempt is its own solution. A wrong attempt gets a
-  random correct rollout from its group. It returns `None` if none are correct.
+  random correct rollout from its group. It returns `(text, source)` with source
+  `"self"` or `"group"`, or `None` if none are correct.
+- `teacher_solution` (s as the teacher sees it: `strip_thinking` unless
+  `loss.solution_includes_thinking`), `teacher_prompt_ids`, and `fits_context` are
+  shared by `example_losses` and `training/train.py`'s solution metrics. Change
+  them here, not in either caller, so logging and training can't disagree.
 - `gram_distance` (Experiment 1's drift measure) uses the same layers and token
   count as the loss, with a fixed `manual_seed(0)` sample.
 - `linear_cka` is measurement only (detached, float64). It uses the unbiased

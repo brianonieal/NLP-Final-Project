@@ -101,11 +101,20 @@ def format_summary(name: str, metrics: dict[str, Any], hours: dict[str, float]) 
         A multi-line summary ready to print.
     """
     attempts = metrics["attempts"]
+    questions = metrics["questions"]
+    # Logs written before these keys existed still print, with zeros.
+    no_solution = metrics.get("questions_without_solution", 0)
+    from_self = metrics.get("solutions_from_self", 0)
+    from_group = metrics.get("solutions_from_group", 0)
     lines = [
         f"== {name}",
         f"   accuracy on {attempts} attempts:        {metrics['train_accuracy']:.3f}",
         f"   attempts cut off by the limit:  {metrics['unfinished_fraction']:.0%}",
         f"   mean response tokens:           {metrics['mean_response_tokens']:.0f}",
+        f"   questions with no correct attempt: {no_solution:.0f} of {questions} questions",
+        f"   solutions from own attempt / from group: {from_self:.0f} / {from_group:.0f}",
+        f"   mean solution tokens:           {metrics.get('mean_solution_tokens', 0.0):.0f}",
+        f"   longest teacher input (tokens): {metrics.get('max_teacher_input_tokens', 0):.0f}",
         f"   attempts trained on:            {metrics['attempts_trained']:.0f} of {attempts}",
         f"   sampling speed (tokens/sec):    {metrics['sampled_tokens_per_second']:.0f}",
         f"   seconds for the step:           {metrics['seconds']:.0f}",

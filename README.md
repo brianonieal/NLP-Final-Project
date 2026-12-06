@@ -128,7 +128,7 @@ GPU memory while the training passes run.
 ```bash
 pip install -e ".[vllm]"                      # on the GPU machine
 
-export RUNS=runs THINKING=true ENGINE=vllm DIVERGENCE=jsd
+export RUNS=runs THINKING=true ENGINE=vllm DIVERGENCE=jsd VLLM_MEM=0.8
 bash scripts/run_plan.sh prepare
 bash scripts/run_plan.sh timing                # one step each way; projects total run time
 bash scripts/run_plan.sh base                  # run first and alone: also writes runs/probes_think.json
@@ -140,8 +140,11 @@ CUDA_VISIBLE_DEVICES=3 bash scripts/run_plan.sh inspect # once base has written 
 `THINKING=true` adds `_think` to run folder names and measures Gram distance
 on new thinking-on probes (`runs/probes_think.json`). The saved
 `results/probes.json` was sampled with thinking off and is used only for
-thinking-off runs. `ROLLOUT_TOKENS` and `TRAIN_TOKENS` change the training
-limits, and `VLLM_MEM` sets vLLM's share of GPU memory while training.
+thinking-off runs. `ROLLOUT_TOKENS` is the training rollout limit (16384 with
+thinking on) and goes to training only; `train --resume` refuses a run folder
+saved with another cap unless `--force`. `TRAIN_TOKENS` sets the response
+tokens the loss sees, and `VLLM_MEM` sets vLLM's share of GPU memory while
+training.
 Evaluation gets its own settings: `EVAL_TOKENS` (32768 with thinking on),
 `EVAL_VLLM_MEM` (0.85), and `EVAL_K`. Evaluation saves every sample to
 `<run>/eval/<checkpoint>/<benchmark>.jsonl.gz`, resumes per benchmark, and
