@@ -46,7 +46,8 @@ python -m gram_sdpo.training.train --config configs/sdpo.yaml
 python -m gram_sdpo.evaluation.evaluate --config configs/sdpo.yaml --checkpoints base all
 python -m gram_sdpo.evaluation.evaluate --config configs/sdpo.yaml --checkpoints all --drift-only  # drift only, no benchmarks
 
-# 3. Collect every run into runs/results.csv and runs/results.md.
+# 3. Collect every run into runs/results.csv and runs/results.md, and the per-layer
+#    drift scan (eval/ and drift/ files) into runs/drift_by_layer.csv.
 python -m gram_sdpo.analysis.report --runs runs
 ```
 
@@ -172,7 +173,7 @@ Paths are under `src/gram_sdpo/`. Each subpackage has a `CLAUDE.md`.
 | `objectives/losses.py` | SDPO divergence, Gram loss, token sampling |
 | `objectives/sdpo.py` | Combines the three forward passes into the loss for one example |
 | `training/train.py` | The training loop |
-| `evaluation/evaluate.py` | Acc@k, response length, uncertainty words, Gram distance |
+| `evaluation/evaluate.py` | Acc@k, response length, uncertainty words, Gram distance, per-layer drift (Gram and CKA) |
 | `analysis/report.py` | Collects results into one table |
 | `analysis/timing.py` | Projects run time from a one-step timing run |
 | `utils/logging_utils.py` | Logging setup shared by every module |

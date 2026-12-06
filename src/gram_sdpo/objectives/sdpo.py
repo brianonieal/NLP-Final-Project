@@ -21,7 +21,12 @@ from gram_sdpo.config import Config
 from gram_sdpo.data.data import render_prompt, student_messages, teacher_messages
 from gram_sdpo.modeling.modeling import base_model, decoder_layers
 from gram_sdpo.modeling.rollout import Rollout
-from gram_sdpo.objectives.losses import gram_loss, sample_token_indices, token_divergence
+from gram_sdpo.objectives.losses import (
+    gram_loss,
+    linear_cka,
+    sample_token_indices,
+    token_divergence,
+)
 from gram_sdpo.scoring.scoring import strip_thinking
 from gram_sdpo.utils.logging_utils import get_logger
 
@@ -275,3 +280,66 @@ def gram_distance(
         for student, base in zip(student_hidden, base_hidden, strict=True)
     ]
     return float(torch.stack(values).mean())
+
+
+def hidden_state_count(model: Any) -> int:
+    """Return how many hidden states the model returns: its decoder layers + 1.
+
+    Args:
+        model: A causal language model, PEFT-wrapped or not (the wrapper
+            passes ``config`` through). GPT-2 maps ``num_hidden_layers`` to
+            ``n_layer``.
+
+    Returns:
+        ``num_hidden_layers + 1``: 29 for Qwen3-1.7B.
+    """
+    config = model.config
+    if hasattr(config, "get_text_config"):
+        config = config.get_text_config()
+    return config.num_hidden_layers + 1
+
+
+@torch.no_grad()
+def layer_drift(
+    model: Any, tokenizer: Any, config: Config, question: str, response_ids: list[int]
+) -> dict[int, tuple[float, float]]:
+    """Measure the student's drift from the base model at every hidden state.
+
+    This is the per-layer drift scan. It uses the same prompt, truncation to
+    ``loss.train_max_tokens``, features (``loss.gram_norm``) and fixed
+    ``manual_seed(0)`` token sample as ``gram_distance``, drawn once and used
+    for every layer. It runs one student pass and one base pass, each
+    returning every hidden state.
+
+    Args:
+        model: The student: a PEFT model whose adapters can be turned off.
+        tokenizer: Its tokenizer.
+        config: The run configuration.
+        question: The problem text.
+        response_ids: Tokens of a fixed probe response.
+
+    Returns:
+        ``{state index: (gram, cka)}`` for every hidden state, keys
+        ``0 .. num_hidden_layers``. ``gram`` is ``gram_loss`` (0 means no
+        drift); ``cka`` is debiased linear CKA (``linear_cka``, float64,
+        centered, no per-token L2 normalization; 1 means no drift). ``cka``
+        is NaN when fewer than 4 tokens are sampled, or when a
+        representation does not vary across tokens.
+    """
+    states = list(range(hidden_state_count(model)))
+    norm = config.loss.gram_norm
+    response = response_ids[: config.loss.train_max_tokens]
+    prompt = encode_prompt(tokenizer, student_messages(question), config.model.enable_thinking)
+    _, student_hidden = forward_response(model, prompt, response, states, norm)
+    with base_model(model):
+        _, base_hidden = forward_response(model, prompt, response, states, norm)
+    generator = torch.Generator().manual_seed(0)
+    index = sample_token_indices(len(response), config.loss.gram_tokens, generator)
+    index = index.to(student_hidden[0].device)
+    drift = {}
+    for state, student, base in zip(states, student_hidden, base_hidden, strict=True):
+        student, base = student[index], base[index]
+        gram = float(gram_loss(student, base))
+        cka = float(linear_cka(student, base)) if len(index) >= 4 else float("nan")
+        drift[state] = (gram, cka)
+    return drift

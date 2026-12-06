@@ -5,7 +5,7 @@ and `utils` (including `utils/samples.py`), plus `ScoreFn` and `_mean` from `tra
 
 | File | Contents |
 | --- | --- |
-| `evaluate.py` | `eval_settings`, `check_budget`, `heldout_problems`, `benchmark_problems`, `sample_benchmark`, `evaluate_benchmark`, `load_or_build_probes`, `evaluate_checkpoint`, `checkpoint_folders`, `main` |
+| `evaluate.py` | `eval_settings`, `check_budget`, `heldout_problems`, `benchmark_problems`, `sample_benchmark`, `evaluate_benchmark`, `load_or_build_probes`, `summarize_drift`, `evaluate_checkpoint`, `checkpoint_folders`, `main` |
 
 Run it with `python -m gram_sdpo.evaluation.evaluate --config C --checkpoints base step-00020 ...`.
 Add `--drift-only` to skip the benchmarks and only measure drift on the probes
@@ -18,6 +18,10 @@ Add `--drift-only` to skip the benchmarks and only measure drift on the probes
 - `pass_at_k`: the share of problems with at least one correct sample.
 - `mean_response_tokens`, `mean_epistemic_tokens`, and `unfinished_fraction`.
 - `gram_distance`: the mean Gram loss between the student and base on the probes.
+- `drift`: `{str(state): {"gram", "gram_std", "cka", "cka_std"}}` for every
+  hidden state, from `layer_drift` on each probe. Mean and population std
+  (`statistics.pstdev`) over probes, tokens never pooled across probes;
+  non-finite values are left out, and `None` when none are left.
 - The `"heldout"` benchmark is the in-domain split from `split_train_heldout`.
   Other names go to `load_problems`.
 
@@ -37,11 +41,12 @@ Add `--drift-only` to skip the benchmarks and only measure drift on the probes
   complete file with the same problems, k, and budget is reused instead of
   sampled again, unless `--force`. Benchmark metrics are always computed from
   the records by `sample_metrics`.
-- `--drift-only` writes `<run>/drift/<checkpoint>.json` (same keys, empty
-  `benchmarks`) and loads only the held-out split, for the probes. It never
-  starts vLLM, saves no samples, and skips `check_budget`, since it samples
-  nothing. It never touches `<run>/eval`, so a later full evaluation is not
-  skipped, and `analysis/report.py` does not read it.
-- The output JSON keys (`benchmarks.<name>.<metric>`, `gram_distance`, `run`,
-  `checkpoint`, `step`, `gram_weight`, `kl_weight`, `seed`) are read by
+- `--drift-only` writes `<run>/drift/<checkpoint>.json` (same keys, including
+  `drift`, with empty `benchmarks`) and loads only the held-out split, for the
+  probes. It never starts vLLM, saves no samples, and skips `check_budget`,
+  since it samples nothing. It never touches `<run>/eval`, so a later full evaluation is not
+  skipped. `analysis/report.py` reads it only for `drift_by_layer.csv`, never
+  for the main table.
+- The output JSON keys (`benchmarks.<name>.<metric>`, `gram_distance`, `drift`,
+  `run`, `checkpoint`, `step`, `gram_weight`, `kl_weight`, `seed`) are read by
   `analysis/report.py`.

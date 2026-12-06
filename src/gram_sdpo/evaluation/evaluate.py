@@ -7,13 +7,16 @@ sampled response is saved under ``<run folder>/eval/<checkpoint>/``, one
 gzipped JSONL file per benchmark. A benchmark whose sample file is already
 complete is not sampled again, so an interrupted evaluation resumes. With
 ``--drift-only`` the benchmarks are skipped and only the drift from the base
-model is measured on the probes; those files go to ``<run folder>/drift``.
+model is measured on the probes (``gram_distance`` and the per-layer
+``drift`` scan); those files go to ``<run folder>/drift``.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import math
+import statistics
 from pathlib import Path
 from typing import Any
 
@@ -30,7 +33,7 @@ from gram_sdpo.data.data import (
 from gram_sdpo.modeling.modeling import base_model, load_adapter_weights, load_student
 from gram_sdpo.modeling.rollout import sample_responses
 from gram_sdpo.modeling.vllm_engine import make_sampler
-from gram_sdpo.objectives.sdpo import gram_distance
+from gram_sdpo.objectives.sdpo import gram_distance, layer_drift
 from gram_sdpo.scoring.scoring import epistemic_token_count, is_correct
 from gram_sdpo.training.train import ScoreFn, _mean
 from gram_sdpo.utils.logging_utils import configure_logging, get_logger
@@ -291,6 +294,41 @@ def load_or_build_probes(
     return probes
 
 
+def _mean_std(values: list[float]) -> tuple[float | None, float | None]:
+    """Mean and population standard deviation of the finite values, or ``None``s."""
+    finite = [value for value in values if math.isfinite(value)]
+    if not finite:
+        return None, None
+    return statistics.fmean(finite), statistics.pstdev(finite)
+
+
+def summarize_drift(
+    per_probe: list[dict[int, tuple[float, float]]],
+) -> dict[str, dict[str, float | None]]:
+    """Average ``layer_drift`` results over probes, layer by layer.
+
+    Tokens are never pooled across probes: each probe gives one value per
+    layer, and those values are averaged.
+
+    Args:
+        per_probe: One ``layer_drift`` result per probe.
+
+    Returns:
+        ``{str(state): {"gram", "gram_std", "cka", "cka_std"}}``: the mean
+        and population standard deviation (``statistics.pstdev``) over
+        probes. Non-finite values (CKA on a probe shorter than 4 tokens) are
+        left out, and a layer with none left gets ``None``.
+    """
+    if not per_probe:
+        return {}
+    summary = {}
+    for state in sorted(per_probe[0]):
+        gram, gram_std = _mean_std([drift[state][0] for drift in per_probe])
+        cka, cka_std = _mean_std([drift[state][1] for drift in per_probe])
+        summary[str(state)] = {"gram": gram, "gram_std": gram_std, "cka": cka, "cka_std": cka_std}
+    return summary
+
+
 def evaluate_checkpoint(
     model: Any,
     tokenizer: Any,
@@ -317,8 +355,13 @@ def evaluate_checkpoint(
         resume: Reuse complete, matching sample files in ``samples_dir``.
 
     Returns:
-        ``{"benchmarks": {name: metrics}, "gram_distance": float}`` plus the
-        sampling settings from ``eval_settings``.
+        ``{"benchmarks": {name: metrics}, "gram_distance": float, "drift":
+        {str(state): {"gram", "gram_std", "cka", "cka_std"}}}`` plus the
+        sampling settings from ``eval_settings``. ``gram_distance`` is the
+        mean over probes of ``gram_distance`` (averaged over
+        ``loss.gram_layers``). ``drift`` covers every hidden state, with the
+        mean and population standard deviation over probes (see
+        ``summarize_drift``).
     """
     torch.manual_seed(config.train.seed)
     results: dict[str, Any] = {"benchmarks": {}, **eval_settings(config)}
@@ -334,6 +377,18 @@ def evaluate_checkpoint(
     ]
     results["gram_distance"] = _mean(distances)
     logger.info("Gram distance from the base model: %.6f", results["gram_distance"])
+    drift = [
+        layer_drift(model, tokenizer, config, probe["question"], probe["response_ids"])
+        for probe in probes
+    ]
+    results["drift"] = summarize_drift(drift)
+    if results["drift"]:
+        last = len(results["drift"]) - 1
+        values = [results["drift"][str(state)]["cka"] for state in (0, last // 2, last)]
+        text = ["n/a" if value is None else f"{value:.4f}" for value in values]
+        logger.info(
+            "CKA with the base model at states 0, %d, %d: %s", last // 2, last, ", ".join(text)
+        )
     return results
 
 
