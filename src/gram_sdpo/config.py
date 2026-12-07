@@ -90,12 +90,19 @@ class LossConfig:
     ``input_layernorm`` (the features that layer actually reads); the final
     state is already normalized and is left alone. ``"none"`` uses the raw
     states.
+
+    ``solution_excludes_self`` decides what the self-teacher sees for a correct
+    attempt. ``False`` gives it that same attempt, as the paper's Table 2 says
+    (Hübotter et al., 2026). ``True`` gives it a different correct rollout from
+    the group, or skips the attempt when there is none, as the released code of
+    Hübotter et al. and Kim et al. does (``dont_reprompt_on_self_success``).
     """
 
     divergence: str = "jsd"
     top_k_logits: int | None = 100
     train_max_tokens: int = 2048
     solution_includes_thinking: bool = True
+    solution_excludes_self: bool = False
     gram_weight: float = 0.0
     gram_layers: list[int] = field(default_factory=lambda: [-1])
     gram_tokens: int = 256
@@ -158,6 +165,11 @@ class Config:
             raise ValueError(
                 "model.gradient_checkpointing must be true or false, "
                 f"got {self.model.gradient_checkpointing!r}"
+            )
+        if not isinstance(self.loss.solution_excludes_self, bool):
+            raise ValueError(
+                "loss.solution_excludes_self must be true or false, "
+                f"got {self.loss.solution_excludes_self!r}"
             )
         if self.loss.divergence not in {"kl", "jsd"}:
             raise ValueError(f"loss.divergence must be 'kl' or 'jsd', got {self.loss.divergence!r}")

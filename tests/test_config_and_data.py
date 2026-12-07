@@ -98,6 +98,7 @@ def test_override_without_equals_is_rejected():
         "loss.gram_target=student",
         "loss.gram_weight=-1",
         "model.gradient_checkpointing=1",
+        "loss.solution_excludes_self=1",
     ],
 )
 def test_invalid_settings_are_rejected(tmp_path, override):

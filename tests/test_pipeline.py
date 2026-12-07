@@ -136,6 +136,17 @@ def test_choose_solution_follows_the_self_teacher_template():
     assert choose_solution(group, [False, False], 0, rng) is None
 
 
+def test_choose_solution_can_exclude_the_attempt_itself():
+    """A correct attempt then gets another correct rollout, or nothing."""
+    group = [Rollout("a", [3], True), Rollout("b", [4], True), Rollout("c", [5], True)]
+    rng = random.Random(0)
+    for _ in range(10):
+        assert choose_solution(group, [True, True, False], 0, rng, True) == ("b", "group")
+        assert choose_solution(group, [True, True, False], 1, rng, True) == ("a", "group")
+    assert choose_solution(group, [True, False, False], 0, rng, True) is None
+    assert choose_solution(group, [True, False, False], 1, rng, True) == ("a", "group")
+
+
 def test_forward_response_aligns_logits_with_response_tokens(tiny_model):
     """Row t of the sliced logits is the prediction for response token t."""
     prompt, response = [5, 6, 7], [8, 9, 10, 11]
@@ -611,6 +622,15 @@ def test_train_step_logs_where_solutions_came_from(tiny_model, tiny_tokenizer, t
     assert metrics["mean_solution_tokens"] > 0
     assert metrics["max_teacher_input_tokens"] > metrics["mean_solution_tokens"]
     assert metrics["attempts_skipped_context"] == 0
+
+
+def test_train_step_can_exclude_own_solutions(tiny_model, tiny_tokenizer, tiny_config):
+    """With one correct attempt per group, only the failed attempts are trained on."""
+    tiny_config.loss.solution_excludes_self = True
+    metrics = run_one_step(tiny_model, tiny_tokenizer, tiny_config)
+    assert metrics["solutions_from_self"] == 0
+    assert metrics["solutions_from_group"] == 2
+    assert metrics["attempts_trained"] == 2
 
 
 def test_train_step_counts_attempts_skipped_for_context(tiny_model, tiny_tokenizer, tiny_config):
