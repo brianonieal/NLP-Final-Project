@@ -50,6 +50,8 @@ hidden states come from pass 2.
 - `choose_solution`: a correct attempt is its own solution. A wrong attempt gets a
   random correct rollout from its group. It returns `(text, source)` with source
   `"self"` or `"group"`, or `None` if none are correct.
+  With `loss.solution_excludes_self` (default off), a correct attempt borrows another correct
+  rollout instead, and is skipped when there is none.
 - `teacher_solution` (s as the teacher sees it: `strip_thinking` unless
   `loss.solution_includes_thinking`), `teacher_prompt_ids`, and `fits_context` are
   shared by `example_losses` and `training/train.py`'s solution metrics. Change

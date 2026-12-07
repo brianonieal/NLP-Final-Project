@@ -131,7 +131,7 @@ def train_step(
             questions_without_solution += 1
             continue
         for index, rollout in enumerate(group):
-            chosen = choose_solution(group, correct, index, rng)
+            chosen = choose_solution(group, correct, index, rng, config.loss.solution_excludes_self)
             if chosen is None:
                 continue
             solution, source = chosen

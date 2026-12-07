@@ -34,7 +34,11 @@ logger = get_logger(__name__)
 
 
 def choose_solution(
-    group: list[Rollout], correct: list[bool], index: int, rng: random.Random
+    group: list[Rollout],
+    correct: list[bool],
+    index: int,
+    rng: random.Random,
+    exclude_self: bool = False,
 ) -> tuple[str, str] | None:
     """Pick the correct rollout the self-teacher will see for one attempt.
 
@@ -47,16 +51,24 @@ def choose_solution(
         correct: Whether each rollout was correct.
         index: Which rollout the solution is for.
         rng: Random source for choosing among several correct rollouts.
+        exclude_self: Never use an attempt as its own solution. A correct
+            attempt then borrows another correct rollout like a failed one
+            (``loss.solution_excludes_self``).
 
     Returns:
         ``(text, source)``: the solution text and where it came from,
         ``"self"`` when the attempt was correct and is its own solution, or
         ``"group"`` when it was borrowed from another correct rollout. ``None``
-        when no rollout in the group was correct.
+        when no rollout in the group was correct, or with ``exclude_self``
+        when no other rollout was.
     """
-    if correct[index]:
+    if correct[index] and not exclude_self:
         return group[index].text, "self"
-    candidates = [rollout.text for rollout, ok in zip(group, correct, strict=True) if ok]
+    candidates = [
+        rollout.text
+        for i, (rollout, ok) in enumerate(zip(group, correct, strict=True))
+        if ok and i != index
+    ]
     return (rng.choice(candidates), "group") if candidates else None
 
 
