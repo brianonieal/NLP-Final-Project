@@ -14,7 +14,9 @@ Follows Kim et al. (2026) / verl: take the last `\boxed{...}`, then try in order
 3. `math_verify` (an optional import; it falls back to `False`)
 
 - `is_correct` searches only the text after the last `</think>`.
-- A response with no complete box, such as one cut off by the token limit, is wrong.
+- A response with no complete box is wrong.
+- With `<think>` but no `</think>`: wrong if the token limit cut it off; if the model ended
+  it itself (`finished=True`), its last box counts. Callers pass `rollout.finished`.
 - `answers_match` must never raise. Malformed answers return `False`.
 - Training and evaluation take `score_fn` as an argument, so tests can pass a stand-in.
 

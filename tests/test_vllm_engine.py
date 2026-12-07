@@ -179,7 +179,7 @@ def test_training_samples_from_the_current_adapter(
     problems = [Problem("p1", "What is 1 + 2?", "3"), Problem("p2", "What is 2 + 2?", "4")]
     run_dir = train(
         tiny_config,
-        score_fn=lambda response, answer: True,
+        score_fn=lambda response, answer, finished: True,
         model=tiny_model,
         tokenizer=tiny_tokenizer,
         problems=problems,

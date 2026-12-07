@@ -97,3 +97,17 @@ def test_is_correct_accepts_a_finished_thinking_block_and_plain_answers():
     """Finished thinking and thinking-off responses are scored as before."""
     assert is_correct("<think>so \\boxed{3}? no</think>\n\nThe answer is \\boxed{34}.", "34")
     assert is_correct("The answer is \\boxed{34}.", "34")
+
+
+def test_is_correct_counts_an_answer_the_model_finished_without_closing_its_thinking():
+    """An unclosed thinking block is judged by its last box only when the model ended it."""
+    response = "<think>is it \\boxed{3}? no.\n\n### Final Answer\n\\boxed{34}"
+    assert is_correct(response, "34", finished=True)
+    assert not is_correct(response, "3", finished=True)
+    assert not is_correct(response, "34", finished=False)
+    assert not is_correct("<think>I am not sure.", "34", finished=True)
+
+
+def test_finishing_does_not_make_a_box_inside_closed_thinking_count():
+    """Once the thinking is closed, the answer must come after it, finished or not."""
+    assert not is_correct("<think>maybe \\boxed{34}</think> I am not sure.", "34", finished=True)

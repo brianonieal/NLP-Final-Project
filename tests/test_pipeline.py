@@ -42,12 +42,12 @@ from gram_sdpo.training.train import (
 )
 
 
-def always_correct(response: str, truth: str) -> bool:
+def always_correct(response: str, truth: str, finished: bool) -> bool:
     """Stand-in scorer so the tiny random model produces usable rollouts."""
     return True
 
 
-def never_correct(response: str, truth: str) -> bool:
+def never_correct(response: str, truth: str, finished: bool) -> bool:
     """Stand-in scorer for the case where no rollout is correct."""
     return False
 
@@ -345,7 +345,7 @@ def test_training_resumes_from_the_newest_checkpoint(tiny_model, tiny_tokenizer,
     tiny_config.train.steps = 3
     seen: dict[str, bool] = {}
 
-    def record_restored_weights(response: str, truth: str) -> bool:
+    def record_restored_weights(response: str, truth: str, finished: bool) -> bool:
         """Note, at the first scoring call, whether the weights were restored."""
         if not seen:
             seen["restored"] = all(
@@ -554,6 +554,21 @@ def test_training_skips_questions_with_no_correct_rollout(tiny_model, tiny_token
     assert record["questions_without_solution"] == 2
 
 
+def test_training_tells_the_scorer_whether_each_rollout_finished(
+    tiny_model, tiny_tokenizer, tiny_config
+):
+    """A scorer that returns ``finished`` gives the share of rollouts not cut off."""
+    run_dir = train(
+        tiny_config,
+        lambda response, truth, finished: finished,
+        tiny_model,
+        tiny_tokenizer,
+        toy_problems(8),
+    )
+    record = json.loads((run_dir / "train_log.jsonl").read_text().splitlines()[0])
+    assert record["train_accuracy"] == pytest.approx(1 - record["unfinished_fraction"])
+
+
 def every_other_correct():
     """A stand-in scorer that marks the first, third, ... call correct.
 
@@ -562,7 +577,7 @@ def every_other_correct():
     """
     calls = {"n": 0}
 
-    def score(response: str, truth: str) -> bool:
+    def score(response: str, truth: str, finished: bool) -> bool:
         """Alternate correct and wrong, starting with correct."""
         calls["n"] += 1
         return calls["n"] % 2 == 1

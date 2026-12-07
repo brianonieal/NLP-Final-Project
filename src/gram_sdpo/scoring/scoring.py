@@ -144,7 +144,7 @@ def answers_match(predicted: str, truth: str) -> bool:
         return False
 
 
-def is_correct(response: str, truth: str) -> bool:
+def is_correct(response: str, truth: str, finished: bool = False) -> bool:
     r"""Score one response against the reference answer.
 
     Args:
@@ -152,15 +152,19 @@ def is_correct(response: str, truth: str) -> bool:
             block is searched, so a ``\boxed{}`` inside the reasoning does not
             count as the final answer.
         truth: The reference answer.
+        finished: Whether the model ended the response itself, rather than
+            being cut off by the token limit.
 
     Returns:
         ``True`` when the final boxed answer matches ``truth``. A response
-        with no complete box, such as one cut off by the token limit, is wrong.
-        So is a response cut off inside a thinking block: it has an opening
-        ``<think>`` with no closing tag after it, and any box it holds is part
-        of the unfinished reasoning, not a final answer.
+        with no complete box is wrong. When an opening ``<think>`` has no
+        closing tag after it, the result depends on ``finished``. A response
+        cut off there is wrong: any box it holds is part of the unfinished
+        reasoning. A response the model ended itself has given its answer
+        without the tag, so its last box counts. The math rewards in the
+        Hübotter et al. and Kim et al. code do not require the tag either.
     """
-    if response.rfind("<think>") > response.rfind("</think>"):
+    if response.rfind("<think>") > response.rfind("</think>") and not finished:
         return False
     final_part = response.rsplit("</think>", 1)[-1]
     predicted = extract_boxed(final_part)

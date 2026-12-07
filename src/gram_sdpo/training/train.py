@@ -42,7 +42,7 @@ from gram_sdpo.utils.logging_utils import configure_logging, get_logger
 
 logger = get_logger(__name__)
 
-ScoreFn = Callable[[str, str], bool]
+ScoreFn = Callable[[str, str, bool], bool]
 
 
 def _mean(values: list[float]) -> float:
@@ -69,7 +69,7 @@ def train_step(
         optimizer: Optimizer over the adapter weights.
         config: The run configuration.
         questions: The questions for this step.
-        score_fn: ``(response, reference answer) -> correct``.
+        score_fn: ``(response, reference answer, finished) -> correct``.
         rng: Random source for solution choice.
         generator: Random generator for the Gram token sample.
         sampler: Optional ``VllmSampler``. The student's current adapter is
@@ -122,7 +122,7 @@ def train_step(
     max_teacher_input = 0
     skipped_context = 0
     for problem, group in zip(questions, groups, strict=True):
-        correct = [score_fn(rollout.text, problem.answer) for rollout in group]
+        correct = [score_fn(rollout.text, problem.answer, rollout.finished) for rollout in group]
         scores.extend(float(ok) for ok in correct)
         lengths.extend(float(len(rollout.token_ids)) for rollout in group)
         markers.extend(float(epistemic_token_count(rollout.text)) for rollout in group)

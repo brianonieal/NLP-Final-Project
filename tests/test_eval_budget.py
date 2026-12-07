@@ -27,7 +27,7 @@ SETTING_KEYS = {"max_new_tokens", "samples_per_problem", "temperature", "top_p",
 SAMPLE_KEYS = {"problem", "sample", "tokens", "finished", "correct", "epistemic", "text"}
 
 
-def always_correct(response: str, truth: str) -> bool:
+def always_correct(response: str, truth: str, finished: bool) -> bool:
     """Stand-in scorer so the tiny random model has correct samples."""
     return True
 
