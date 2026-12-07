@@ -141,7 +141,7 @@ def sample_benchmark(
         tokenizer: Its tokenizer.
         config: The run configuration.
         problems: The benchmark's problems.
-        score_fn: ``(response, reference answer) -> correct``.
+        score_fn: ``(response, reference answer, finished) -> correct``.
         sampler: Optional ``VllmSampler``, already pointed at the checkpoint.
 
     Returns:
@@ -169,7 +169,7 @@ def sample_benchmark(
             "sample": sample_index,
             "tokens": len(rollout.token_ids),
             "finished": rollout.finished,
-            "correct": bool(score_fn(rollout.text, problem.answer)),
+            "correct": bool(score_fn(rollout.text, problem.answer, rollout.finished)),
             "epistemic": epistemic_token_count(rollout.text),
             "max_new_tokens": config.eval.max_new_tokens,
             "text": rollout.text,
@@ -196,7 +196,7 @@ def evaluate_benchmark(
         tokenizer: Its tokenizer.
         config: The run configuration.
         problems: The benchmark's problems.
-        score_fn: ``(response, reference answer) -> correct``.
+        score_fn: ``(response, reference answer, finished) -> correct``.
         sampler: Optional ``VllmSampler``, already pointed at the checkpoint.
         sample_path: Where to save the samples. ``None`` saves nothing.
         resume: Reuse a complete sample file at ``sample_path`` when it has
