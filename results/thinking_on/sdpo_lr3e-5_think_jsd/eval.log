@@ -1,0 +1,21 @@
+2026-12-07 04:44:40 | INFO     | gram_sdpo.modeling.vllm_engine | Starting vLLM for Qwen/Qwen3-1.7B: 85% of GPU memory, up to 34816 tokens per sequence
+2026-12-07 04:45:28 | INFO     | gram_sdpo.modeling.modeling | Loading Qwen/Qwen3-1.7B on cuda as torch.bfloat16
+2026-12-07 04:45:34 | INFO     | gram_sdpo.modeling.modeling | Trainable parameters: 34865152 of 1755440128 (1.986%)
+2026-12-07 04:45:35 | INFO     | gram_sdpo.data.data | Loading dapo-math-17k from BytedTsinghua-SIA/DAPO-Math-17k
+2026-12-07 04:45:43 | INFO     | gram_sdpo.data.data | Loaded 17255 distinct problems from dapo-math-17k
+2026-12-07 04:45:44 | INFO     | gram_sdpo.data.data | Loading aime24 from BytedTsinghua-SIA/AIME-2024
+2026-12-07 04:45:45 | INFO     | gram_sdpo.data.data | Loaded 30 distinct problems from aime24
+2026-12-07 04:45:45 | INFO     | gram_sdpo.data.data | Loading amc23 from zwhe99/amc23
+2026-12-07 04:45:45 | INFO     | gram_sdpo.data.data | Loaded 40 distinct problems from amc23
+2026-12-07 04:45:45 | INFO     | gram_sdpo.__main__ | Using 32 saved probes from /workspace/NLP-Final-Project/runs/probes_think.json
+2026-12-07 04:45:45 | INFO     | gram_sdpo.modeling.modeling | Loaded adapter weights from /workspace/NLP-Final-Project/runs/sdpo_lr3e-5_think_jsd/checkpoints/step-00100
+2026-12-07 04:45:45 | INFO     | gram_sdpo.__main__ | Evaluating step-00100
+2026-12-07 05:32:41 | INFO     | gram_sdpo.__main__ | Saved 1600 samples to /workspace/NLP-Final-Project/runs/sdpo_lr3e-5_think_jsd/eval/step-00100/heldout.jsonl.gz
+2026-12-07 05:32:41 | INFO     | gram_sdpo.__main__ | heldout: Acc@k 0.001
+2026-12-07 05:57:26 | INFO     | gram_sdpo.__main__ | Saved 480 samples to /workspace/NLP-Final-Project/runs/sdpo_lr3e-5_think_jsd/eval/step-00100/aime24.jsonl.gz
+2026-12-07 05:57:26 | INFO     | gram_sdpo.__main__ | aime24: Acc@k 0.000
+2026-12-07 06:06:27 | INFO     | gram_sdpo.__main__ | Saved 640 samples to /workspace/NLP-Final-Project/runs/sdpo_lr3e-5_think_jsd/eval/step-00100/amc23.jsonl.gz
+2026-12-07 06:06:27 | INFO     | gram_sdpo.__main__ | amc23: Acc@k 0.000
+2026-12-07 06:06:38 | INFO     | gram_sdpo.__main__ | Gram distance from the base model: 0.010781
+2026-12-07 06:06:45 | INFO     | gram_sdpo.__main__ | CKA with the base model at states 0, 14, 28: 1.0000, 0.9932, 0.9588
+2026-12-07 06:06:45 | INFO     | gram_sdpo.__main__ | Wrote /workspace/NLP-Final-Project/runs/sdpo_lr3e-5_think_jsd/eval/step-00100.json

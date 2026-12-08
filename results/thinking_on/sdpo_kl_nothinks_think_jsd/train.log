@@ -1,0 +1,7 @@
+2026-12-07 10:09:11 | INFO     | gram_sdpo.modeling.vllm_engine | Starting vLLM for Qwen/Qwen3-1.7B: 80% of GPU memory, up to 18432 tokens per sequence
+2026-12-07 10:10:04 | INFO     | gram_sdpo.modeling.modeling | Loading Qwen/Qwen3-1.7B on cuda as torch.bfloat16
+2026-12-07 10:10:19 | INFO     | gram_sdpo.modeling.modeling | Trainable parameters: 34865152 of 1755440128 (1.986%)
+2026-12-07 10:10:20 | INFO     | gram_sdpo.data.data | Loading dapo-math-17k from BytedTsinghua-SIA/DAPO-Math-17k
+2026-12-07 10:10:30 | INFO     | gram_sdpo.data.data | Loaded 17255 distinct problems from dapo-math-17k
+2026-12-07 10:10:30 | INFO     | gram_sdpo.__main__ | Training on 17055 questions for 100 steps
+2026-12-07 10:20:27 | INFO     | gram_sdpo.__main__ | step 1 | acc 0.625 | tokens 9656 | trained 48 | loss 0.0213

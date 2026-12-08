@@ -1,0 +1,222 @@
+{
+  "benchmarks": {
+    "heldout": {
+      "k": 16.0,
+      "problems": 100.0,
+      "acc_at_k": 0.670625,
+      "pass_at_k": 0.87,
+      "mean_response_tokens": 13344.298125,
+      "mean_epistemic_tokens": 122.430625,
+      "unfinished_fraction": 0.036875
+    },
+    "aime24": {
+      "k": 16.0,
+      "problems": 30.0,
+      "acc_at_k": 0.46041666666666664,
+      "pass_at_k": 0.7666666666666667,
+      "mean_response_tokens": 17861.247916666667,
+      "mean_epistemic_tokens": 179.3375,
+      "unfinished_fraction": 0.07708333333333334
+    },
+    "amc23": {
+      "k": 16.0,
+      "problems": 40.0,
+      "acc_at_k": 0.8296875,
+      "pass_at_k": 0.95,
+      "mean_response_tokens": 10338.540625,
+      "mean_epistemic_tokens": 107.484375,
+      "unfinished_fraction": 0.0265625
+    }
+  },
+  "max_new_tokens": 32768,
+  "samples_per_problem": 16,
+  "temperature": 0.6,
+  "top_p": 0.95,
+  "top_k": 20,
+  "gram_distance": 0.0,
+  "drift": {
+    "0": {
+      "gram": 0.0,
+      "gram_std": 0.0,
+      "cka": 1.0,
+      "cka_std": 0.0
+    },
+    "1": {
+      "gram": 0.0,
+      "gram_std": 0.0,
+      "cka": 1.0,
+      "cka_std": 0.0
+    },
+    "2": {
+      "gram": 0.0,
+      "gram_std": 0.0,
+      "cka": 1.0,
+      "cka_std": 0.0
+    },
+    "3": {
+      "gram": 0.0,
+      "gram_std": 0.0,
+      "cka": 1.0,
+      "cka_std": 0.0
+    },
+    "4": {
+      "gram": 0.0,
+      "gram_std": 0.0,
+      "cka": 1.0,
+      "cka_std": 0.0
+    },
+    "5": {
+      "gram": 0.0,
+      "gram_std": 0.0,
+      "cka": 1.0,
+      "cka_std": 0.0
+    },
+    "6": {
+      "gram": 0.0,
+      "gram_std": 0.0,
+      "cka": 1.0,
+      "cka_std": 0.0
+    },
+    "7": {
+      "gram": 0.0,
+      "gram_std": 0.0,
+      "cka": 1.0,
+      "cka_std": 0.0
+    },
+    "8": {
+      "gram": 0.0,
+      "gram_std": 0.0,
+      "cka": 1.0,
+      "cka_std": 0.0
+    },
+    "9": {
+      "gram": 0.0,
+      "gram_std": 0.0,
+      "cka": 1.0,
+      "cka_std": 0.0
+    },
+    "10": {
+      "gram": 0.0,
+      "gram_std": 0.0,
+      "cka": 1.0,
+      "cka_std": 0.0
+    },
+    "11": {
+      "gram": 0.0,
+      "gram_std": 0.0,
+      "cka": 1.0,
+      "cka_std": 0.0
+    },
+    "12": {
+      "gram": 0.0,
+      "gram_std": 0.0,
+      "cka": 1.0,
+      "cka_std": 0.0
+    },
+    "13": {
+      "gram": 0.0,
+      "gram_std": 0.0,
+      "cka": 1.0,
+      "cka_std": 0.0
+    },
+    "14": {
+      "gram": 0.0,
+      "gram_std": 0.0,
+      "cka": 1.0,
+      "cka_std": 0.0
+    },
+    "15": {
+      "gram": 0.0,
+      "gram_std": 0.0,
+      "cka": 1.0,
+      "cka_std": 0.0
+    },
+    "16": {
+      "gram": 0.0,
+      "gram_std": 0.0,
+      "cka": 1.0,
+      "cka_std": 0.0
+    },
+    "17": {
+      "gram": 0.0,
+      "gram_std": 0.0,
+      "cka": 1.0,
+      "cka_std": 0.0
+    },
+    "18": {
+      "gram": 0.0,
+      "gram_std": 0.0,
+      "cka": 1.0,
+      "cka_std": 0.0
+    },
+    "19": {
+      "gram": 0.0,
+      "gram_std": 0.0,
+      "cka": 1.0,
+      "cka_std": 0.0
+    },
+    "20": {
+      "gram": 0.0,
+      "gram_std": 0.0,
+      "cka": 1.0,
+      "cka_std": 0.0
+    },
+    "21": {
+      "gram": 0.0,
+      "gram_std": 0.0,
+      "cka": 1.0,
+      "cka_std": 0.0
+    },
+    "22": {
+      "gram": 0.0,
+      "gram_std": 0.0,
+      "cka": 1.0,
+      "cka_std": 0.0
+    },
+    "23": {
+      "gram": 0.0,
+      "gram_std": 0.0,
+      "cka": 1.0,
+      "cka_std": 0.0
+    },
+    "24": {
+      "gram": 0.0,
+      "gram_std": 0.0,
+      "cka": 1.0,
+      "cka_std": 0.0
+    },
+    "25": {
+      "gram": 0.0,
+      "gram_std": 0.0,
+      "cka": 1.0,
+      "cka_std": 0.0
+    },
+    "26": {
+      "gram": 0.0,
+      "gram_std": 0.0,
+      "cka": 1.0,
+      "cka_std": 0.0
+    },
+    "27": {
+      "gram": 0.0,
+      "gram_std": 0.0,
+      "cka": 1.0,
+      "cka_std": 0.0
+    },
+    "28": {
+      "gram": 0.0,
+      "gram_std": 0.0,
+      "cka": 1.0,
+      "cka_std": 0.0
+    }
+  },
+  "run": "sdpo_think_jsd",
+  "checkpoint": "base",
+  "step": 0,
+  "model": "Qwen/Qwen3-1.7B",
+  "gram_weight": 0.0,
+  "kl_weight": 0.0,
+  "seed": 0,
+  "enable_thinking": true,
+  "engine": "vllm"
+}

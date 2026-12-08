@@ -1,0 +1,154 @@
+2026-12-06 05:40:04 | INFO     | gram_sdpo.modeling.vllm_engine | Starting vLLM for Qwen/Qwen3-1.7B: 80% of GPU memory, up to 18432 tokens per sequence
+2026-12-06 05:40:53 | INFO     | gram_sdpo.modeling.modeling | Loading Qwen/Qwen3-1.7B on cuda as torch.bfloat16
+2026-12-06 05:40:58 | INFO     | gram_sdpo.modeling.modeling | Trainable parameters: 34865152 of 1755440128 (1.986%)
+2026-12-06 05:40:58 | INFO     | gram_sdpo.data.data | Loading dapo-math-17k from BytedTsinghua-SIA/DAPO-Math-17k
+2026-12-06 05:41:04 | INFO     | gram_sdpo.data.data | Loaded 17255 distinct problems from dapo-math-17k
+2026-12-06 05:41:04 | INFO     | gram_sdpo.__main__ | Training on 17055 questions for 100 steps
+2026-12-06 05:51:39 | INFO     | gram_sdpo.__main__ | step 1 | acc 0.594 | tokens 9971 | trained 52 | loss 0.0473
+2026-12-06 06:01:07 | INFO     | gram_sdpo.__main__ | step 2 | acc 0.734 | tokens 9312 | trained 52 | loss 0.0441
+2026-12-06 06:12:15 | INFO     | gram_sdpo.__main__ | step 3 | acc 0.562 | tokens 10215 | trained 44 | loss 0.0433
+2026-12-06 06:21:01 | INFO     | gram_sdpo.__main__ | step 4 | acc 0.594 | tokens 8269 | trained 44 | loss 0.0368
+2026-12-06 06:28:04 | INFO     | gram_sdpo.__main__ | step 5 | acc 0.656 | tokens 7225 | trained 56 | loss 0.0416
+2026-12-06 06:28:09 | INFO     | gram_sdpo.__main__ | Saved adapter and trainer state to /workspace/NLP-Final-Project/runs/sdpo_think_jsd/checkpoints/step-00005
+2026-12-06 06:28:09 | INFO     | gram_sdpo.__main__ | Removed older trainer states: none
+2026-12-06 06:35:25 | INFO     | gram_sdpo.__main__ | step 6 | acc 0.578 | tokens 7468 | trained 44 | loss 0.0398
+2026-12-06 06:40:44 | INFO     | gram_sdpo.__main__ | step 7 | acc 0.516 | tokens 5865 | trained 44 | loss 0.0372
+2026-12-06 06:44:49 | INFO     | gram_sdpo.__main__ | step 8 | acc 0.266 | tokens 4866 | trained 32 | loss 0.0374
+2026-12-06 06:46:55 | INFO     | gram_sdpo.__main__ | step 9 | acc 0.281 | tokens 2397 | trained 32 | loss 0.0301
+2026-12-06 06:49:01 | INFO     | gram_sdpo.__main__ | step 10 | acc 0.172 | tokens 1969 | trained 16 | loss 0.0389
+2026-12-06 06:49:03 | INFO     | gram_sdpo.__main__ | Saved adapter and trainer state to /workspace/NLP-Final-Project/runs/sdpo_think_jsd/checkpoints/step-00010
+2026-12-06 06:49:03 | INFO     | gram_sdpo.__main__ | Removed older trainer states: /workspace/NLP-Final-Project/runs/sdpo_think_jsd/checkpoints/step-00005/trainer_state.pt
+2026-12-06 06:51:30 | INFO     | gram_sdpo.__main__ | step 11 | acc 0.188 | tokens 1482 | trained 36 | loss 0.0295
+2026-12-06 06:53:39 | INFO     | gram_sdpo.__main__ | step 12 | acc 0.078 | tokens 1279 | trained 12 | loss 0.0405
+2026-12-06 06:54:08 | INFO     | gram_sdpo.__main__ | step 13 | acc 0.047 | tokens 883 | trained 8 | loss 0.0384
+2026-12-06 06:54:49 | INFO     | gram_sdpo.__main__ | step 14 | acc 0.000 | tokens 1001 | trained 0 | loss nan
+2026-12-06 06:55:18 | INFO     | gram_sdpo.__main__ | step 15 | acc 0.016 | tokens 893 | trained 4 | loss 0.0264
+2026-12-06 06:55:20 | INFO     | gram_sdpo.__main__ | Saved adapter and trainer state to /workspace/NLP-Final-Project/runs/sdpo_think_jsd/checkpoints/step-00015
+2026-12-06 06:55:20 | INFO     | gram_sdpo.__main__ | Removed older trainer states: /workspace/NLP-Final-Project/runs/sdpo_think_jsd/checkpoints/step-00010/trainer_state.pt
+2026-12-06 06:56:03 | INFO     | gram_sdpo.__main__ | step 16 | acc 0.000 | tokens 968 | trained 0 | loss nan
+2026-12-06 06:56:31 | INFO     | gram_sdpo.__main__ | step 17 | acc 0.000 | tokens 895 | trained 0 | loss nan
+2026-12-06 06:57:01 | INFO     | gram_sdpo.__main__ | step 18 | acc 0.000 | tokens 1012 | trained 0 | loss nan
+2026-12-06 06:57:27 | INFO     | gram_sdpo.__main__ | step 19 | acc 0.016 | tokens 853 | trained 4 | loss 0.0336
+2026-12-06 06:57:54 | INFO     | gram_sdpo.__main__ | step 20 | acc 0.000 | tokens 987 | trained 0 | loss nan
+2026-12-06 06:57:56 | INFO     | gram_sdpo.__main__ | Saved adapter and trainer state to /workspace/NLP-Final-Project/runs/sdpo_think_jsd/checkpoints/step-00020
+2026-12-06 06:57:56 | INFO     | gram_sdpo.__main__ | Removed older trainer states: /workspace/NLP-Final-Project/runs/sdpo_think_jsd/checkpoints/step-00015/trainer_state.pt
+2026-12-06 06:58:25 | INFO     | gram_sdpo.__main__ | step 21 | acc 0.000 | tokens 1117 | trained 0 | loss nan
+2026-12-06 06:58:54 | INFO     | gram_sdpo.__main__ | step 22 | acc 0.016 | tokens 1002 | trained 4 | loss 0.0441
+2026-12-06 06:59:20 | INFO     | gram_sdpo.__main__ | step 23 | acc 0.000 | tokens 1038 | trained 0 | loss nan
+2026-12-06 06:59:51 | INFO     | gram_sdpo.__main__ | step 24 | acc 0.000 | tokens 1017 | trained 0 | loss nan
+2026-12-06 07:00:22 | INFO     | gram_sdpo.__main__ | step 25 | acc 0.016 | tokens 895 | trained 4 | loss 0.0629
+2026-12-06 07:00:24 | INFO     | gram_sdpo.__main__ | Saved adapter and trainer state to /workspace/NLP-Final-Project/runs/sdpo_think_jsd/checkpoints/step-00025
+2026-12-06 07:00:24 | INFO     | gram_sdpo.__main__ | Removed older trainer states: /workspace/NLP-Final-Project/runs/sdpo_think_jsd/checkpoints/step-00020/trainer_state.pt
+2026-12-06 07:01:11 | INFO     | gram_sdpo.__main__ | step 26 | acc 0.000 | tokens 1507 | trained 0 | loss nan
+2026-12-06 07:03:26 | INFO     | gram_sdpo.__main__ | step 27 | acc 0.016 | tokens 1656 | trained 4 | loss 0.0248
+2026-12-06 07:04:06 | INFO     | gram_sdpo.__main__ | step 28 | acc 0.000 | tokens 1402 | trained 0 | loss nan
+2026-12-06 07:06:29 | INFO     | gram_sdpo.__main__ | step 29 | acc 0.047 | tokens 2168 | trained 4 | loss 0.0356
+2026-12-06 07:07:31 | INFO     | gram_sdpo.__main__ | step 30 | acc 0.031 | tokens 1435 | trained 8 | loss 0.0318
+2026-12-06 07:07:34 | INFO     | gram_sdpo.__main__ | Saved adapter and trainer state to /workspace/NLP-Final-Project/runs/sdpo_think_jsd/checkpoints/step-00030
+2026-12-06 07:07:34 | INFO     | gram_sdpo.__main__ | Removed older trainer states: /workspace/NLP-Final-Project/runs/sdpo_think_jsd/checkpoints/step-00025/trainer_state.pt
+2026-12-06 07:08:41 | INFO     | gram_sdpo.__main__ | step 31 | acc 0.031 | tokens 1703 | trained 8 | loss 0.0213
+2026-12-06 07:10:00 | INFO     | gram_sdpo.__main__ | step 32 | acc 0.016 | tokens 2196 | trained 4 | loss 0.0266
+2026-12-06 07:10:49 | INFO     | gram_sdpo.__main__ | step 33 | acc 0.016 | tokens 1557 | trained 4 | loss 0.0385
+2026-12-06 07:13:21 | INFO     | gram_sdpo.__main__ | step 34 | acc 0.016 | tokens 3380 | trained 4 | loss 0.0418
+2026-12-06 07:15:00 | INFO     | gram_sdpo.__main__ | step 35 | acc 0.000 | tokens 2284 | trained 0 | loss nan
+2026-12-06 07:15:02 | INFO     | gram_sdpo.__main__ | Saved adapter and trainer state to /workspace/NLP-Final-Project/runs/sdpo_think_jsd/checkpoints/step-00035
+2026-12-06 07:15:02 | INFO     | gram_sdpo.__main__ | Removed older trainer states: /workspace/NLP-Final-Project/runs/sdpo_think_jsd/checkpoints/step-00030/trainer_state.pt
+2026-12-06 07:16:23 | INFO     | gram_sdpo.__main__ | step 36 | acc 0.000 | tokens 2463 | trained 0 | loss nan
+2026-12-06 07:19:15 | INFO     | gram_sdpo.__main__ | step 37 | acc 0.016 | tokens 2923 | trained 4 | loss 0.0266
+2026-12-06 07:20:22 | INFO     | gram_sdpo.__main__ | step 38 | acc 0.000 | tokens 1838 | trained 0 | loss nan
+2026-12-06 07:21:53 | INFO     | gram_sdpo.__main__ | step 39 | acc 0.000 | tokens 2158 | trained 0 | loss nan
+2026-12-06 07:24:49 | INFO     | gram_sdpo.__main__ | step 40 | acc 0.000 | tokens 2834 | trained 0 | loss nan
+2026-12-06 07:24:51 | INFO     | gram_sdpo.__main__ | Saved adapter and trainer state to /workspace/NLP-Final-Project/runs/sdpo_think_jsd/checkpoints/step-00040
+2026-12-06 07:24:51 | INFO     | gram_sdpo.__main__ | Removed older trainer states: /workspace/NLP-Final-Project/runs/sdpo_think_jsd/checkpoints/step-00035/trainer_state.pt
+2026-12-06 07:26:30 | INFO     | gram_sdpo.__main__ | step 41 | acc 0.000 | tokens 2874 | trained 0 | loss nan
+2026-12-06 07:28:10 | INFO     | gram_sdpo.__main__ | step 42 | acc 0.000 | tokens 2377 | trained 0 | loss nan
+2026-12-06 07:29:52 | INFO     | gram_sdpo.__main__ | step 43 | acc 0.000 | tokens 2634 | trained 0 | loss nan
+2026-12-06 07:31:07 | INFO     | gram_sdpo.__main__ | step 44 | acc 0.000 | tokens 2068 | trained 0 | loss nan
+2026-12-06 07:33:35 | INFO     | gram_sdpo.__main__ | step 45 | acc 0.031 | tokens 3287 | trained 8 | loss 0.0358
+2026-12-06 07:33:37 | INFO     | gram_sdpo.__main__ | Saved adapter and trainer state to /workspace/NLP-Final-Project/runs/sdpo_think_jsd/checkpoints/step-00045
+2026-12-06 07:33:37 | INFO     | gram_sdpo.__main__ | Removed older trainer states: /workspace/NLP-Final-Project/runs/sdpo_think_jsd/checkpoints/step-00040/trainer_state.pt
+2026-12-06 07:34:54 | INFO     | gram_sdpo.__main__ | step 46 | acc 0.000 | tokens 2262 | trained 0 | loss nan
+2026-12-06 07:37:19 | INFO     | gram_sdpo.__main__ | step 47 | acc 0.000 | tokens 3596 | trained 0 | loss nan
+2026-12-06 07:38:38 | INFO     | gram_sdpo.__main__ | step 48 | acc 0.016 | tokens 2076 | trained 4 | loss 0.0480
+2026-12-06 07:41:05 | INFO     | gram_sdpo.__main__ | step 49 | acc 0.000 | tokens 2500 | trained 0 | loss nan
+2026-12-06 07:43:24 | INFO     | gram_sdpo.__main__ | step 50 | acc 0.000 | tokens 3776 | trained 0 | loss nan
+2026-12-06 07:43:26 | INFO     | gram_sdpo.__main__ | Saved adapter and trainer state to /workspace/NLP-Final-Project/runs/sdpo_think_jsd/checkpoints/step-00050
+2026-12-06 07:43:26 | INFO     | gram_sdpo.__main__ | Removed older trainer states: /workspace/NLP-Final-Project/runs/sdpo_think_jsd/checkpoints/step-00045/trainer_state.pt
+2026-12-06 07:44:43 | INFO     | gram_sdpo.__main__ | step 51 | acc 0.000 | tokens 2149 | trained 0 | loss nan
+2026-12-06 07:46:34 | INFO     | gram_sdpo.__main__ | step 52 | acc 0.000 | tokens 3162 | trained 0 | loss nan
+2026-12-06 07:48:37 | INFO     | gram_sdpo.__main__ | step 53 | acc 0.000 | tokens 2923 | trained 0 | loss nan
+2026-12-06 07:50:30 | INFO     | gram_sdpo.__main__ | step 54 | acc 0.000 | tokens 2728 | trained 0 | loss nan
+2026-12-06 07:51:48 | INFO     | gram_sdpo.__main__ | step 55 | acc 0.000 | tokens 2339 | trained 0 | loss nan
+2026-12-06 07:51:50 | INFO     | gram_sdpo.__main__ | Saved adapter and trainer state to /workspace/NLP-Final-Project/runs/sdpo_think_jsd/checkpoints/step-00055
+2026-12-06 07:51:50 | INFO     | gram_sdpo.__main__ | Removed older trainer states: /workspace/NLP-Final-Project/runs/sdpo_think_jsd/checkpoints/step-00050/trainer_state.pt
+2026-12-06 07:54:22 | INFO     | gram_sdpo.__main__ | step 56 | acc 0.000 | tokens 3774 | trained 0 | loss nan
+2026-12-06 07:56:01 | INFO     | gram_sdpo.__main__ | step 57 | acc 0.016 | tokens 2359 | trained 4 | loss 0.0302
+2026-12-06 07:58:34 | INFO     | gram_sdpo.__main__ | step 58 | acc 0.000 | tokens 3117 | trained 0 | loss nan
+2026-12-06 08:01:07 | INFO     | gram_sdpo.__main__ | step 59 | acc 0.000 | tokens 3335 | trained 0 | loss nan
+2026-12-06 08:03:56 | INFO     | gram_sdpo.__main__ | step 60 | acc 0.000 | tokens 4108 | trained 0 | loss nan
+2026-12-06 08:03:58 | INFO     | gram_sdpo.__main__ | Saved adapter and trainer state to /workspace/NLP-Final-Project/runs/sdpo_think_jsd/checkpoints/step-00060
+2026-12-06 08:03:58 | INFO     | gram_sdpo.__main__ | Removed older trainer states: /workspace/NLP-Final-Project/runs/sdpo_think_jsd/checkpoints/step-00055/trainer_state.pt
+2026-12-06 08:06:10 | INFO     | gram_sdpo.__main__ | step 61 | acc 0.000 | tokens 3505 | trained 0 | loss nan
+2026-12-06 08:07:59 | INFO     | gram_sdpo.__main__ | step 62 | acc 0.000 | tokens 3326 | trained 0 | loss nan
+2026-12-06 08:10:37 | INFO     | gram_sdpo.__main__ | step 63 | acc 0.000 | tokens 3501 | trained 0 | loss nan
+2026-12-06 08:12:25 | INFO     | gram_sdpo.__main__ | step 64 | acc 0.000 | tokens 2567 | trained 0 | loss nan
+2026-12-06 08:14:30 | INFO     | gram_sdpo.__main__ | step 65 | acc 0.000 | tokens 3388 | trained 0 | loss nan
+2026-12-06 08:14:32 | INFO     | gram_sdpo.__main__ | Saved adapter and trainer state to /workspace/NLP-Final-Project/runs/sdpo_think_jsd/checkpoints/step-00065
+2026-12-06 08:14:32 | INFO     | gram_sdpo.__main__ | Removed older trainer states: /workspace/NLP-Final-Project/runs/sdpo_think_jsd/checkpoints/step-00060/trainer_state.pt
+2026-12-06 08:16:39 | INFO     | gram_sdpo.__main__ | step 66 | acc 0.000 | tokens 3100 | trained 0 | loss nan
+2026-12-06 08:19:08 | INFO     | gram_sdpo.__main__ | step 67 | acc 0.000 | tokens 3217 | trained 0 | loss nan
+2026-12-06 08:21:24 | INFO     | gram_sdpo.__main__ | step 68 | acc 0.000 | tokens 2908 | trained 0 | loss nan
+2026-12-06 08:23:04 | INFO     | gram_sdpo.__main__ | step 69 | acc 0.000 | tokens 2235 | trained 0 | loss nan
+2026-12-06 08:24:15 | INFO     | gram_sdpo.__main__ | step 70 | acc 0.000 | tokens 2329 | trained 0 | loss nan
+2026-12-06 08:24:17 | INFO     | gram_sdpo.__main__ | Saved adapter and trainer state to /workspace/NLP-Final-Project/runs/sdpo_think_jsd/checkpoints/step-00070
+2026-12-06 08:24:18 | INFO     | gram_sdpo.__main__ | Removed older trainer states: /workspace/NLP-Final-Project/runs/sdpo_think_jsd/checkpoints/step-00065/trainer_state.pt
+2026-12-06 08:26:29 | INFO     | gram_sdpo.__main__ | step 71 | acc 0.000 | tokens 3405 | trained 0 | loss nan
+2026-12-06 08:28:38 | INFO     | gram_sdpo.__main__ | step 72 | acc 0.000 | tokens 2518 | trained 0 | loss nan
+2026-12-06 08:30:31 | INFO     | gram_sdpo.__main__ | step 73 | acc 0.000 | tokens 2723 | trained 0 | loss nan
+2026-12-06 08:32:05 | INFO     | gram_sdpo.__main__ | step 74 | acc 0.000 | tokens 2741 | trained 0 | loss nan
+2026-12-06 08:35:04 | INFO     | gram_sdpo.__main__ | step 75 | acc 0.000 | tokens 2924 | trained 0 | loss nan
+2026-12-06 08:35:06 | INFO     | gram_sdpo.__main__ | Saved adapter and trainer state to /workspace/NLP-Final-Project/runs/sdpo_think_jsd/checkpoints/step-00075
+2026-12-06 08:35:06 | INFO     | gram_sdpo.__main__ | Removed older trainer states: /workspace/NLP-Final-Project/runs/sdpo_think_jsd/checkpoints/step-00070/trainer_state.pt
+2026-12-06 08:37:28 | INFO     | gram_sdpo.__main__ | step 76 | acc 0.000 | tokens 3133 | trained 0 | loss nan
+2026-12-06 08:40:29 | INFO     | gram_sdpo.__main__ | step 77 | acc 0.000 | tokens 3672 | trained 0 | loss nan
+2026-12-06 08:42:49 | INFO     | gram_sdpo.__main__ | step 78 | acc 0.000 | tokens 2898 | trained 0 | loss nan
+2026-12-06 08:45:06 | INFO     | gram_sdpo.__main__ | step 79 | acc 0.000 | tokens 3304 | trained 0 | loss nan
+2026-12-06 08:46:58 | INFO     | gram_sdpo.__main__ | step 80 | acc 0.000 | tokens 2886 | trained 0 | loss nan
+2026-12-06 08:47:00 | INFO     | gram_sdpo.__main__ | Saved adapter and trainer state to /workspace/NLP-Final-Project/runs/sdpo_think_jsd/checkpoints/step-00080
+2026-12-06 08:47:00 | INFO     | gram_sdpo.__main__ | Removed older trainer states: /workspace/NLP-Final-Project/runs/sdpo_think_jsd/checkpoints/step-00075/trainer_state.pt
+2026-12-06 08:48:48 | INFO     | gram_sdpo.__main__ | step 81 | acc 0.000 | tokens 3065 | trained 0 | loss nan
+2026-12-06 08:50:41 | INFO     | gram_sdpo.__main__ | step 82 | acc 0.000 | tokens 3019 | trained 0 | loss nan
+2026-12-06 08:52:32 | INFO     | gram_sdpo.__main__ | step 83 | acc 0.000 | tokens 2767 | trained 0 | loss nan
+2026-12-06 08:54:09 | INFO     | gram_sdpo.__main__ | step 84 | acc 0.000 | tokens 2284 | trained 0 | loss nan
+2026-12-06 08:55:46 | INFO     | gram_sdpo.__main__ | step 85 | acc 0.000 | tokens 2631 | trained 0 | loss nan
+2026-12-06 08:55:48 | INFO     | gram_sdpo.__main__ | Saved adapter and trainer state to /workspace/NLP-Final-Project/runs/sdpo_think_jsd/checkpoints/step-00085
+2026-12-06 08:55:48 | INFO     | gram_sdpo.__main__ | Removed older trainer states: /workspace/NLP-Final-Project/runs/sdpo_think_jsd/checkpoints/step-00080/trainer_state.pt
+2026-12-06 08:57:10 | INFO     | gram_sdpo.__main__ | step 86 | acc 0.000 | tokens 2205 | trained 0 | loss nan
+2026-12-06 08:59:03 | INFO     | gram_sdpo.__main__ | step 87 | acc 0.000 | tokens 3104 | trained 0 | loss nan
+2026-12-06 09:00:55 | INFO     | gram_sdpo.__main__ | step 88 | acc 0.000 | tokens 2953 | trained 0 | loss nan
+2026-12-06 09:03:12 | INFO     | gram_sdpo.__main__ | step 89 | acc 0.000 | tokens 3115 | trained 0 | loss nan
+2026-12-06 09:06:53 | INFO     | gram_sdpo.__main__ | step 90 | acc 0.000 | tokens 3757 | trained 0 | loss nan
+2026-12-06 09:06:55 | INFO     | gram_sdpo.__main__ | Saved adapter and trainer state to /workspace/NLP-Final-Project/runs/sdpo_think_jsd/checkpoints/step-00090
+2026-12-06 09:06:55 | INFO     | gram_sdpo.__main__ | Removed older trainer states: /workspace/NLP-Final-Project/runs/sdpo_think_jsd/checkpoints/step-00085/trainer_state.pt
+2026-12-06 09:10:37 | INFO     | gram_sdpo.__main__ | step 91 | acc 0.000 | tokens 3791 | trained 0 | loss nan
+2026-12-06 09:12:36 | INFO     | gram_sdpo.__main__ | step 92 | acc 0.000 | tokens 3440 | trained 0 | loss nan
+2026-12-06 09:14:29 | INFO     | gram_sdpo.__main__ | step 93 | acc 0.000 | tokens 2935 | trained 0 | loss nan
+2026-12-06 09:16:31 | INFO     | gram_sdpo.__main__ | step 94 | acc 0.000 | tokens 3030 | trained 0 | loss nan
+2026-12-06 09:18:18 | INFO     | gram_sdpo.__main__ | step 95 | acc 0.000 | tokens 2543 | trained 0 | loss nan
+2026-12-06 09:18:19 | INFO     | gram_sdpo.__main__ | Saved adapter and trainer state to /workspace/NLP-Final-Project/runs/sdpo_think_jsd/checkpoints/step-00095
+2026-12-06 09:18:19 | INFO     | gram_sdpo.__main__ | Removed older trainer states: /workspace/NLP-Final-Project/runs/sdpo_think_jsd/checkpoints/step-00090/trainer_state.pt
+2026-12-06 09:20:55 | INFO     | gram_sdpo.__main__ | step 96 | acc 0.000 | tokens 3809 | trained 0 | loss nan
+2026-12-06 09:23:13 | INFO     | gram_sdpo.__main__ | step 97 | acc 0.000 | tokens 3376 | trained 0 | loss nan
+2026-12-06 09:25:47 | INFO     | gram_sdpo.__main__ | step 98 | acc 0.000 | tokens 3441 | trained 0 | loss nan
+2026-12-06 09:27:30 | INFO     | gram_sdpo.__main__ | step 99 | acc 0.000 | tokens 2602 | trained 0 | loss nan
+2026-12-06 09:29:12 | INFO     | gram_sdpo.__main__ | step 100 | acc 0.000 | tokens 2903 | trained 0 | loss nan
+2026-12-06 09:29:14 | INFO     | gram_sdpo.__main__ | Saved adapter and trainer state to /workspace/NLP-Final-Project/runs/sdpo_think_jsd/checkpoints/step-00100
+2026-12-06 09:29:14 | INFO     | gram_sdpo.__main__ | Removed older trainer states: /workspace/NLP-Final-Project/runs/sdpo_think_jsd/checkpoints/step-00095/trainer_state.pt
+2026-12-06 11:20:19 | INFO     | gram_sdpo.modeling.vllm_engine | Starting vLLM for Qwen/Qwen3-1.7B: 80% of GPU memory, up to 18432 tokens per sequence
+2026-12-06 11:21:07 | INFO     | gram_sdpo.modeling.modeling | Loading Qwen/Qwen3-1.7B on cuda as torch.bfloat16
+2026-12-06 11:21:11 | INFO     | gram_sdpo.modeling.modeling | Trainable parameters: 34865152 of 1755440128 (1.986%)
+2026-12-06 11:21:12 | INFO     | gram_sdpo.data.data | Loading dapo-math-17k from BytedTsinghua-SIA/DAPO-Math-17k
+2026-12-06 11:21:18 | INFO     | gram_sdpo.data.data | Loaded 17255 distinct problems from dapo-math-17k
+2026-12-06 11:21:18 | INFO     | gram_sdpo.__main__ | Training on 17055 questions for 100 steps
+2026-12-06 11:21:18 | INFO     | gram_sdpo.modeling.modeling | Loaded adapter weights from /workspace/NLP-Final-Project/runs/sdpo_think_jsd/checkpoints/step-00100
+2026-12-06 11:21:18 | INFO     | gram_sdpo.__main__ | Resuming from /workspace/NLP-Final-Project/runs/sdpo_think_jsd/checkpoints/step-00100 at step 101
