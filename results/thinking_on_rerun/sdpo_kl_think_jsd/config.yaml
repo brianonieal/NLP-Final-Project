@@ -1,0 +1,72 @@
+data:
+  heldout_size: 200
+  max_train_questions: null
+  seed: 0
+  train_dataset: dapo-math-17k
+eval:
+  batch_size: 2
+  benchmarks:
+  - heldout
+  - aime24
+  - amc23
+  max_new_tokens: 4096
+  max_problems: 100
+  probe_file: runs/probes_think.json
+  probe_size: 32
+  samples_per_problem: 16
+  temperature: 0.6
+  top_k: 20
+  top_p: 0.95
+inference:
+  enforce_eager: false
+  engine: vllm
+  gpu_memory_utilization: 0.8
+  max_model_len: null
+  sleep_between_calls: true
+loss:
+  divergence: jsd
+  gram_layers:
+  - -1
+  gram_norm: input_norm
+  gram_target: base
+  gram_tokens: 256
+  gram_weight: 0.0
+  kl_weight: 0.1
+  solution_excludes_self: false
+  solution_includes_thinking: true
+  top_k_logits: 100
+  train_max_tokens: 2048
+model:
+  dtype: auto
+  enable_thinking: true
+  gradient_checkpointing: false
+  lora_alpha: 64
+  lora_dropout: 0.0
+  lora_r: 32
+  lora_target_modules:
+  - q_proj
+  - k_proj
+  - v_proj
+  - o_proj
+  - gate_proj
+  - up_proj
+  - down_proj
+  name: Qwen/Qwen3-1.7B
+rollout:
+  batch_size: 8
+  max_new_tokens: 16384
+  rollouts_per_question: 4
+  temperature: 1.0
+  top_k: 0
+  top_p: 1.0
+train:
+  grad_clip: 1.0
+  keep_all_trainer_states: false
+  learning_rate: 0.0001
+  output_dir: runs/sdpo_kl_think_jsd
+  questions_per_step: 16
+  save_every: 5
+  seed: 0
+  steps: 100
+  warmup_steps: 10
+  weight_decay: 0.01

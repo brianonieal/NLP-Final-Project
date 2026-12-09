@@ -1,0 +1,523 @@
+2026-12-08 06:29:58 | INFO     | gram_sdpo.modeling.modeling | Loading Qwen/Qwen3-1.7B on cuda as torch.bfloat16
+2026-12-08 06:30:05 | INFO     | gram_sdpo.modeling.modeling | Trainable parameters: 34865152 of 1755440128 (1.986%)
+2026-12-08 06:30:05 | INFO     | gram_sdpo.data.data | Loading dapo-math-17k from BytedTsinghua-SIA/DAPO-Math-17k
+2026-12-08 06:30:11 | INFO     | gram_sdpo.data.data | Loaded 17255 distinct problems from dapo-math-17k
+2026-12-08 06:30:11 | INFO     | gram_sdpo.__main__ | Using 32 saved probes from runs/probes_think.json
+2026-12-08 06:30:11 | INFO     | gram_sdpo.modeling.modeling | Loaded adapter weights from runs/sdpo_think_jsd/checkpoints/step-00005
+2026-12-08 06:30:11 | INFO     | gram_sdpo.__main__ | Measuring drift for step-00005
+2026-12-08 06:30:22 | INFO     | gram_sdpo.__main__ | Gram distance from the base model: 0.000212
+2026-12-08 06:30:29 | INFO     | gram_sdpo.__main__ | CKA with the base model at states 0, 14, 28: 1.0000, 0.9992, 0.9977
+2026-12-08 06:30:29 | INFO     | gram_sdpo.__main__ | Wrote runs/sdpo_think_jsd/drift/step-00005.json
+2026-12-08 06:30:29 | INFO     | gram_sdpo.modeling.modeling | Loaded adapter weights from runs/sdpo_think_jsd/checkpoints/step-00010
+2026-12-08 06:30:29 | INFO     | gram_sdpo.__main__ | Measuring drift for step-00010
+2026-12-08 06:30:35 | INFO     | gram_sdpo.__main__ | Gram distance from the base model: 0.009683
+2026-12-08 06:30:43 | INFO     | gram_sdpo.__main__ | CKA with the base model at states 0, 14, 28: 1.0000, 0.9936, 0.9526
+2026-12-08 06:30:43 | INFO     | gram_sdpo.__main__ | Wrote runs/sdpo_think_jsd/drift/step-00010.json
+2026-12-08 06:30:43 | INFO     | gram_sdpo.modeling.modeling | Loaded adapter weights from runs/sdpo_think_jsd/checkpoints/step-00015
+2026-12-08 06:30:43 | INFO     | gram_sdpo.__main__ | Measuring drift for step-00015
+2026-12-08 06:30:49 | INFO     | gram_sdpo.__main__ | Gram distance from the base model: 0.008932
+2026-12-08 06:30:56 | INFO     | gram_sdpo.__main__ | CKA with the base model at states 0, 14, 28: 1.0000, 0.9913, 0.9527
+2026-12-08 06:30:56 | INFO     | gram_sdpo.__main__ | Wrote runs/sdpo_think_jsd/drift/step-00015.json
+2026-12-08 07:32:09 | INFO     | gram_sdpo.modeling.modeling | Loading Qwen/Qwen3-1.7B on cuda as torch.bfloat16
+2026-12-08 07:32:16 | INFO     | gram_sdpo.modeling.modeling | Trainable parameters: 34865152 of 1755440128 (1.986%)
+2026-12-08 07:32:16 | INFO     | gram_sdpo.data.data | Loading dapo-math-17k from BytedTsinghua-SIA/DAPO-Math-17k
+2026-12-08 07:32:22 | INFO     | gram_sdpo.data.data | Loaded 17255 distinct problems from dapo-math-17k
+2026-12-08 07:32:22 | INFO     | gram_sdpo.__main__ | Using 32 saved probes from runs/probes_think.json
+2026-12-08 07:32:22 | INFO     | gram_sdpo.__main__ | Skipping step-00005: runs/sdpo_think_jsd/drift/step-00005.json already exists
+2026-12-08 07:32:22 | INFO     | gram_sdpo.__main__ | Skipping step-00010: runs/sdpo_think_jsd/drift/step-00010.json already exists
+2026-12-08 07:32:22 | INFO     | gram_sdpo.__main__ | Skipping step-00015: runs/sdpo_think_jsd/drift/step-00015.json already exists
+2026-12-08 07:32:22 | INFO     | gram_sdpo.modeling.modeling | Loaded adapter weights from runs/sdpo_think_jsd/checkpoints/step-00020
+2026-12-08 07:32:22 | INFO     | gram_sdpo.__main__ | Measuring drift for step-00020
+2026-12-08 07:32:33 | INFO     | gram_sdpo.__main__ | Gram distance from the base model: 0.004892
+2026-12-08 07:32:40 | INFO     | gram_sdpo.__main__ | CKA with the base model at states 0, 14, 28: 1.0000, 0.9926, 0.9630
+2026-12-08 07:32:40 | INFO     | gram_sdpo.__main__ | Wrote runs/sdpo_think_jsd/drift/step-00020.json
+2026-12-08 07:32:40 | INFO     | gram_sdpo.modeling.modeling | Loaded adapter weights from runs/sdpo_think_jsd/checkpoints/step-00025
+2026-12-08 07:32:40 | INFO     | gram_sdpo.__main__ | Measuring drift for step-00025
+2026-12-08 07:32:46 | INFO     | gram_sdpo.__main__ | Gram distance from the base model: 0.001998
+2026-12-08 07:32:54 | INFO     | gram_sdpo.__main__ | CKA with the base model at states 0, 14, 28: 1.0000, 0.9940, 0.9790
+2026-12-08 07:32:54 | INFO     | gram_sdpo.__main__ | Wrote runs/sdpo_think_jsd/drift/step-00025.json
+2026-12-08 07:32:54 | INFO     | gram_sdpo.modeling.modeling | Loaded adapter weights from runs/sdpo_think_jsd/checkpoints/step-00030
+2026-12-08 07:32:54 | INFO     | gram_sdpo.__main__ | Measuring drift for step-00030
+2026-12-08 07:33:00 | INFO     | gram_sdpo.__main__ | Gram distance from the base model: 0.001159
+2026-12-08 07:33:07 | INFO     | gram_sdpo.__main__ | CKA with the base model at states 0, 14, 28: 1.0000, 0.9950, 0.9896
+2026-12-08 07:33:07 | INFO     | gram_sdpo.__main__ | Wrote runs/sdpo_think_jsd/drift/step-00030.json
+2026-12-08 08:34:47 | INFO     | gram_sdpo.modeling.modeling | Loading Qwen/Qwen3-1.7B on cuda as torch.bfloat16
+2026-12-08 08:34:54 | INFO     | gram_sdpo.modeling.modeling | Trainable parameters: 34865152 of 1755440128 (1.986%)
+2026-12-08 08:34:54 | INFO     | gram_sdpo.data.data | Loading dapo-math-17k from BytedTsinghua-SIA/DAPO-Math-17k
+2026-12-08 08:35:00 | INFO     | gram_sdpo.data.data | Loaded 17255 distinct problems from dapo-math-17k
+2026-12-08 08:35:00 | INFO     | gram_sdpo.__main__ | Using 32 saved probes from runs/probes_think.json
+2026-12-08 08:35:00 | INFO     | gram_sdpo.__main__ | Skipping step-00005: runs/sdpo_think_jsd/drift/step-00005.json already exists
+2026-12-08 08:35:00 | INFO     | gram_sdpo.__main__ | Skipping step-00010: runs/sdpo_think_jsd/drift/step-00010.json already exists
+2026-12-08 08:35:00 | INFO     | gram_sdpo.__main__ | Skipping step-00015: runs/sdpo_think_jsd/drift/step-00015.json already exists
+2026-12-08 08:35:00 | INFO     | gram_sdpo.__main__ | Skipping step-00020: runs/sdpo_think_jsd/drift/step-00020.json already exists
+2026-12-08 08:35:00 | INFO     | gram_sdpo.__main__ | Skipping step-00025: runs/sdpo_think_jsd/drift/step-00025.json already exists
+2026-12-08 08:35:00 | INFO     | gram_sdpo.__main__ | Skipping step-00030: runs/sdpo_think_jsd/drift/step-00030.json already exists
+2026-12-08 08:35:00 | INFO     | gram_sdpo.modeling.modeling | Loaded adapter weights from runs/sdpo_think_jsd/checkpoints/step-00035
+2026-12-08 08:35:00 | INFO     | gram_sdpo.__main__ | Measuring drift for step-00035
+2026-12-08 08:35:10 | INFO     | gram_sdpo.__main__ | Gram distance from the base model: 0.001572
+2026-12-08 08:35:18 | INFO     | gram_sdpo.__main__ | CKA with the base model at states 0, 14, 28: 1.0000, 0.9948, 0.9846
+2026-12-08 08:35:18 | INFO     | gram_sdpo.__main__ | Wrote runs/sdpo_think_jsd/drift/step-00035.json
+2026-12-08 08:35:18 | INFO     | gram_sdpo.modeling.modeling | Loaded adapter weights from runs/sdpo_think_jsd/checkpoints/step-00040
+2026-12-08 08:35:18 | INFO     | gram_sdpo.__main__ | Measuring drift for step-00040
+2026-12-08 08:35:24 | INFO     | gram_sdpo.__main__ | Gram distance from the base model: 0.002110
+2026-12-08 08:35:31 | INFO     | gram_sdpo.__main__ | CKA with the base model at states 0, 14, 28: 1.0000, 0.9950, 0.9771
+2026-12-08 08:35:31 | INFO     | gram_sdpo.__main__ | Wrote runs/sdpo_think_jsd/drift/step-00040.json
+2026-12-08 08:35:31 | INFO     | gram_sdpo.modeling.modeling | Loaded adapter weights from runs/sdpo_think_jsd/checkpoints/step-00045
+2026-12-08 08:35:31 | INFO     | gram_sdpo.__main__ | Measuring drift for step-00045
+2026-12-08 08:35:37 | INFO     | gram_sdpo.__main__ | Gram distance from the base model: 0.002902
+2026-12-08 08:35:45 | INFO     | gram_sdpo.__main__ | CKA with the base model at states 0, 14, 28: 1.0000, 0.9949, 0.9713
+2026-12-08 08:35:45 | INFO     | gram_sdpo.__main__ | Wrote runs/sdpo_think_jsd/drift/step-00045.json
+2026-12-08 09:37:30 | INFO     | gram_sdpo.modeling.modeling | Loading Qwen/Qwen3-1.7B on cuda as torch.bfloat16
+2026-12-08 09:37:36 | INFO     | gram_sdpo.modeling.modeling | Trainable parameters: 34865152 of 1755440128 (1.986%)
+2026-12-08 09:37:36 | INFO     | gram_sdpo.data.data | Loading dapo-math-17k from BytedTsinghua-SIA/DAPO-Math-17k
+2026-12-08 09:37:42 | INFO     | gram_sdpo.data.data | Loaded 17255 distinct problems from dapo-math-17k
+2026-12-08 09:37:43 | INFO     | gram_sdpo.__main__ | Using 32 saved probes from runs/probes_think.json
+2026-12-08 09:37:43 | INFO     | gram_sdpo.__main__ | Skipping step-00005: runs/sdpo_think_jsd/drift/step-00005.json already exists
+2026-12-08 09:37:43 | INFO     | gram_sdpo.__main__ | Skipping step-00010: runs/sdpo_think_jsd/drift/step-00010.json already exists
+2026-12-08 09:37:43 | INFO     | gram_sdpo.__main__ | Skipping step-00015: runs/sdpo_think_jsd/drift/step-00015.json already exists
+2026-12-08 09:37:43 | INFO     | gram_sdpo.__main__ | Skipping step-00020: runs/sdpo_think_jsd/drift/step-00020.json already exists
+2026-12-08 09:37:43 | INFO     | gram_sdpo.__main__ | Skipping step-00025: runs/sdpo_think_jsd/drift/step-00025.json already exists
+2026-12-08 09:37:43 | INFO     | gram_sdpo.__main__ | Skipping step-00030: runs/sdpo_think_jsd/drift/step-00030.json already exists
+2026-12-08 09:37:43 | INFO     | gram_sdpo.__main__ | Skipping step-00035: runs/sdpo_think_jsd/drift/step-00035.json already exists
+2026-12-08 09:37:43 | INFO     | gram_sdpo.__main__ | Skipping step-00040: runs/sdpo_think_jsd/drift/step-00040.json already exists
+2026-12-08 09:37:43 | INFO     | gram_sdpo.__main__ | Skipping step-00045: runs/sdpo_think_jsd/drift/step-00045.json already exists
+2026-12-08 09:37:43 | INFO     | gram_sdpo.modeling.modeling | Loaded adapter weights from runs/sdpo_think_jsd/checkpoints/step-00050
+2026-12-08 09:37:43 | INFO     | gram_sdpo.__main__ | Measuring drift for step-00050
+2026-12-08 09:37:53 | INFO     | gram_sdpo.__main__ | Gram distance from the base model: 0.003161
+2026-12-08 09:38:00 | INFO     | gram_sdpo.__main__ | CKA with the base model at states 0, 14, 28: 1.0000, 0.9947, 0.9698
+2026-12-08 09:38:00 | INFO     | gram_sdpo.__main__ | Wrote runs/sdpo_think_jsd/drift/step-00050.json
+2026-12-08 09:38:00 | INFO     | gram_sdpo.modeling.modeling | Loaded adapter weights from runs/sdpo_think_jsd/checkpoints/step-00055
+2026-12-08 09:38:00 | INFO     | gram_sdpo.__main__ | Measuring drift for step-00055
+2026-12-08 09:38:06 | INFO     | gram_sdpo.__main__ | Gram distance from the base model: 0.001860
+2026-12-08 09:38:14 | INFO     | gram_sdpo.__main__ | CKA with the base model at states 0, 14, 28: 1.0000, 0.9946, 0.9804
+2026-12-08 09:38:14 | INFO     | gram_sdpo.__main__ | Wrote runs/sdpo_think_jsd/drift/step-00055.json
+2026-12-08 09:38:14 | INFO     | gram_sdpo.modeling.modeling | Loaded adapter weights from runs/sdpo_think_jsd/checkpoints/step-00060
+2026-12-08 09:38:14 | INFO     | gram_sdpo.__main__ | Measuring drift for step-00060
+2026-12-08 09:38:20 | INFO     | gram_sdpo.__main__ | Gram distance from the base model: 0.001765
+2026-12-08 09:38:27 | INFO     | gram_sdpo.__main__ | CKA with the base model at states 0, 14, 28: 1.0000, 0.9945, 0.9819
+2026-12-08 09:38:27 | INFO     | gram_sdpo.__main__ | Wrote runs/sdpo_think_jsd/drift/step-00060.json
+2026-12-08 09:38:27 | INFO     | gram_sdpo.modeling.modeling | Loaded adapter weights from runs/sdpo_think_jsd/checkpoints/step-00065
+2026-12-08 09:38:27 | INFO     | gram_sdpo.__main__ | Measuring drift for step-00065
+2026-12-08 09:38:33 | INFO     | gram_sdpo.__main__ | Gram distance from the base model: 0.001625
+2026-12-08 09:38:40 | INFO     | gram_sdpo.__main__ | CKA with the base model at states 0, 14, 28: 1.0000, 0.9943, 0.9830
+2026-12-08 09:38:40 | INFO     | gram_sdpo.__main__ | Wrote runs/sdpo_think_jsd/drift/step-00065.json
+2026-12-08 10:40:20 | INFO     | gram_sdpo.modeling.modeling | Loading Qwen/Qwen3-1.7B on cuda as torch.bfloat16
+2026-12-08 10:40:27 | INFO     | gram_sdpo.modeling.modeling | Trainable parameters: 34865152 of 1755440128 (1.986%)
+2026-12-08 10:40:27 | INFO     | gram_sdpo.data.data | Loading dapo-math-17k from BytedTsinghua-SIA/DAPO-Math-17k
+2026-12-08 10:40:34 | INFO     | gram_sdpo.data.data | Loaded 17255 distinct problems from dapo-math-17k
+2026-12-08 10:40:34 | INFO     | gram_sdpo.__main__ | Using 32 saved probes from runs/probes_think.json
+2026-12-08 10:40:34 | INFO     | gram_sdpo.__main__ | Skipping step-00005: runs/sdpo_think_jsd/drift/step-00005.json already exists
+2026-12-08 10:40:34 | INFO     | gram_sdpo.__main__ | Skipping step-00010: runs/sdpo_think_jsd/drift/step-00010.json already exists
+2026-12-08 10:40:34 | INFO     | gram_sdpo.__main__ | Skipping step-00015: runs/sdpo_think_jsd/drift/step-00015.json already exists
+2026-12-08 10:40:34 | INFO     | gram_sdpo.__main__ | Skipping step-00020: runs/sdpo_think_jsd/drift/step-00020.json already exists
+2026-12-08 10:40:34 | INFO     | gram_sdpo.__main__ | Skipping step-00025: runs/sdpo_think_jsd/drift/step-00025.json already exists
+2026-12-08 10:40:34 | INFO     | gram_sdpo.__main__ | Skipping step-00030: runs/sdpo_think_jsd/drift/step-00030.json already exists
+2026-12-08 10:40:34 | INFO     | gram_sdpo.__main__ | Skipping step-00035: runs/sdpo_think_jsd/drift/step-00035.json already exists
+2026-12-08 10:40:34 | INFO     | gram_sdpo.__main__ | Skipping step-00040: runs/sdpo_think_jsd/drift/step-00040.json already exists
+2026-12-08 10:40:34 | INFO     | gram_sdpo.__main__ | Skipping step-00045: runs/sdpo_think_jsd/drift/step-00045.json already exists
+2026-12-08 10:40:34 | INFO     | gram_sdpo.__main__ | Skipping step-00050: runs/sdpo_think_jsd/drift/step-00050.json already exists
+2026-12-08 10:40:34 | INFO     | gram_sdpo.__main__ | Skipping step-00055: runs/sdpo_think_jsd/drift/step-00055.json already exists
+2026-12-08 10:40:34 | INFO     | gram_sdpo.__main__ | Skipping step-00060: runs/sdpo_think_jsd/drift/step-00060.json already exists
+2026-12-08 10:40:34 | INFO     | gram_sdpo.__main__ | Skipping step-00065: runs/sdpo_think_jsd/drift/step-00065.json already exists
+2026-12-08 10:40:34 | INFO     | gram_sdpo.modeling.modeling | Loaded adapter weights from runs/sdpo_think_jsd/checkpoints/step-00070
+2026-12-08 10:40:34 | INFO     | gram_sdpo.__main__ | Measuring drift for step-00070
+2026-12-08 10:40:44 | INFO     | gram_sdpo.__main__ | Gram distance from the base model: 0.001437
+2026-12-08 10:40:51 | INFO     | gram_sdpo.__main__ | CKA with the base model at states 0, 14, 28: 1.0000, 0.9941, 0.9866
+2026-12-08 10:40:51 | INFO     | gram_sdpo.__main__ | Wrote runs/sdpo_think_jsd/drift/step-00070.json
+2026-12-08 10:40:52 | INFO     | gram_sdpo.modeling.modeling | Loaded adapter weights from runs/sdpo_think_jsd/checkpoints/step-00075
+2026-12-08 10:40:52 | INFO     | gram_sdpo.__main__ | Measuring drift for step-00075
+2026-12-08 10:40:57 | INFO     | gram_sdpo.__main__ | Gram distance from the base model: 0.001587
+2026-12-08 10:41:05 | INFO     | gram_sdpo.__main__ | CKA with the base model at states 0, 14, 28: 1.0000, 0.9934, 0.9846
+2026-12-08 10:41:05 | INFO     | gram_sdpo.__main__ | Wrote runs/sdpo_think_jsd/drift/step-00075.json
+2026-12-08 10:41:05 | INFO     | gram_sdpo.modeling.modeling | Loaded adapter weights from runs/sdpo_think_jsd/checkpoints/step-00080
+2026-12-08 10:41:05 | INFO     | gram_sdpo.__main__ | Measuring drift for step-00080
+2026-12-08 10:41:11 | INFO     | gram_sdpo.__main__ | Gram distance from the base model: 0.001594
+2026-12-08 10:41:18 | INFO     | gram_sdpo.__main__ | CKA with the base model at states 0, 14, 28: 1.0000, 0.9934, 0.9828
+2026-12-08 10:41:18 | INFO     | gram_sdpo.__main__ | Wrote runs/sdpo_think_jsd/drift/step-00080.json
+2026-12-08 11:42:44 | INFO     | gram_sdpo.modeling.modeling | Loading Qwen/Qwen3-1.7B on cuda as torch.bfloat16
+2026-12-08 11:42:50 | INFO     | gram_sdpo.modeling.vllm_engine | Starting vLLM for Qwen/Qwen3-1.7B: 85% of GPU memory, up to 34816 tokens per sequence
+2026-12-08 11:42:55 | INFO     | gram_sdpo.modeling.modeling | Trainable parameters: 34865152 of 1755440128 (1.986%)
+2026-12-08 11:42:55 | INFO     | gram_sdpo.data.data | Loading dapo-math-17k from BytedTsinghua-SIA/DAPO-Math-17k
+2026-12-08 11:43:02 | INFO     | gram_sdpo.data.data | Loaded 17255 distinct problems from dapo-math-17k
+2026-12-08 11:43:03 | INFO     | gram_sdpo.__main__ | Using 32 saved probes from runs/probes_think.json
+2026-12-08 11:43:03 | INFO     | gram_sdpo.__main__ | Skipping step-00005: runs/sdpo_think_jsd/drift/step-00005.json already exists
+2026-12-08 11:43:03 | INFO     | gram_sdpo.__main__ | Skipping step-00010: runs/sdpo_think_jsd/drift/step-00010.json already exists
+2026-12-08 11:43:03 | INFO     | gram_sdpo.__main__ | Skipping step-00015: runs/sdpo_think_jsd/drift/step-00015.json already exists
+2026-12-08 11:43:03 | INFO     | gram_sdpo.__main__ | Skipping step-00020: runs/sdpo_think_jsd/drift/step-00020.json already exists
+2026-12-08 11:43:03 | INFO     | gram_sdpo.__main__ | Skipping step-00025: runs/sdpo_think_jsd/drift/step-00025.json already exists
+2026-12-08 11:43:03 | INFO     | gram_sdpo.__main__ | Skipping step-00030: runs/sdpo_think_jsd/drift/step-00030.json already exists
+2026-12-08 11:43:03 | INFO     | gram_sdpo.__main__ | Skipping step-00035: runs/sdpo_think_jsd/drift/step-00035.json already exists
+2026-12-08 11:43:03 | INFO     | gram_sdpo.__main__ | Skipping step-00040: runs/sdpo_think_jsd/drift/step-00040.json already exists
+2026-12-08 11:43:03 | INFO     | gram_sdpo.__main__ | Skipping step-00045: runs/sdpo_think_jsd/drift/step-00045.json already exists
+2026-12-08 11:43:03 | INFO     | gram_sdpo.__main__ | Skipping step-00050: runs/sdpo_think_jsd/drift/step-00050.json already exists
+2026-12-08 11:43:03 | INFO     | gram_sdpo.__main__ | Skipping step-00055: runs/sdpo_think_jsd/drift/step-00055.json already exists
+2026-12-08 11:43:03 | INFO     | gram_sdpo.__main__ | Skipping step-00060: runs/sdpo_think_jsd/drift/step-00060.json already exists
+2026-12-08 11:43:03 | INFO     | gram_sdpo.__main__ | Skipping step-00065: runs/sdpo_think_jsd/drift/step-00065.json already exists
+2026-12-08 11:43:03 | INFO     | gram_sdpo.__main__ | Skipping step-00070: runs/sdpo_think_jsd/drift/step-00070.json already exists
+2026-12-08 11:43:03 | INFO     | gram_sdpo.__main__ | Skipping step-00075: runs/sdpo_think_jsd/drift/step-00075.json already exists
+2026-12-08 11:43:03 | INFO     | gram_sdpo.__main__ | Skipping step-00080: runs/sdpo_think_jsd/drift/step-00080.json already exists
+2026-12-08 11:43:03 | INFO     | gram_sdpo.modeling.modeling | Loaded adapter weights from runs/sdpo_think_jsd/checkpoints/step-00085
+2026-12-08 11:43:03 | INFO     | gram_sdpo.__main__ | Measuring drift for step-00085
+2026-12-08 11:43:13 | INFO     | gram_sdpo.__main__ | Gram distance from the base model: 0.001447
+2026-12-08 11:43:21 | INFO     | gram_sdpo.__main__ | CKA with the base model at states 0, 14, 28: 1.0000, 0.9939, 0.9838
+2026-12-08 11:43:21 | INFO     | gram_sdpo.__main__ | Wrote runs/sdpo_think_jsd/drift/step-00085.json
+2026-12-08 11:43:21 | INFO     | gram_sdpo.modeling.modeling | Loaded adapter weights from runs/sdpo_think_jsd/checkpoints/step-00090
+2026-12-08 11:43:21 | INFO     | gram_sdpo.__main__ | Measuring drift for step-00090
+2026-12-08 11:43:27 | INFO     | gram_sdpo.__main__ | Gram distance from the base model: 0.001569
+2026-12-08 11:43:34 | INFO     | gram_sdpo.__main__ | CKA with the base model at states 0, 14, 28: 1.0000, 0.9940, 0.9815
+2026-12-08 11:43:34 | INFO     | gram_sdpo.__main__ | Wrote runs/sdpo_think_jsd/drift/step-00090.json
+2026-12-08 11:43:34 | INFO     | gram_sdpo.modeling.modeling | Loaded adapter weights from runs/sdpo_think_jsd/checkpoints/step-00095
+2026-12-08 11:43:34 | INFO     | gram_sdpo.__main__ | Measuring drift for step-00095
+2026-12-08 11:43:40 | INFO     | gram_sdpo.__main__ | Gram distance from the base model: 0.001865
+2026-12-08 11:43:47 | INFO     | gram_sdpo.__main__ | CKA with the base model at states 0, 14, 28: 1.0000, 0.9946, 0.9775
+2026-12-08 11:43:47 | INFO     | gram_sdpo.__main__ | Wrote runs/sdpo_think_jsd/drift/step-00095.json
+2026-12-08 11:43:47 | INFO     | gram_sdpo.modeling.modeling | Loaded adapter weights from runs/sdpo_think_jsd/checkpoints/step-00100
+2026-12-08 11:43:47 | INFO     | gram_sdpo.__main__ | Measuring drift for step-00100
+2026-12-08 11:43:51 | INFO     | gram_sdpo.modeling.modeling | Loading Qwen/Qwen3-1.7B on cuda as torch.bfloat16
+2026-12-08 11:43:53 | INFO     | gram_sdpo.__main__ | Gram distance from the base model: 0.001746
+2026-12-08 11:43:56 | INFO     | gram_sdpo.modeling.modeling | Trainable parameters: 34865152 of 1755440128 (1.986%)
+2026-12-08 11:43:57 | INFO     | gram_sdpo.data.data | Loading dapo-math-17k from BytedTsinghua-SIA/DAPO-Math-17k
+2026-12-08 11:44:00 | INFO     | gram_sdpo.__main__ | CKA with the base model at states 0, 14, 28: 1.0000, 0.9952, 0.9793
+2026-12-08 11:44:00 | INFO     | gram_sdpo.__main__ | Wrote runs/sdpo_think_jsd/drift/step-00100.json
+2026-12-08 11:44:03 | INFO     | gram_sdpo.data.data | Loaded 17255 distinct problems from dapo-math-17k
+2026-12-08 11:44:03 | INFO     | gram_sdpo.data.data | Loading aime24 from BytedTsinghua-SIA/AIME-2024
+2026-12-08 11:44:25 | INFO     | gram_sdpo.data.data | Loaded 30 distinct problems from aime24
+2026-12-08 11:44:25 | INFO     | gram_sdpo.data.data | Loading amc23 from zwhe99/amc23
+2026-12-08 11:44:33 | INFO     | gram_sdpo.data.data | Loaded 40 distinct problems from amc23
+2026-12-08 11:44:33 | INFO     | gram_sdpo.__main__ | Using 32 saved probes from runs/probes_think.json
+2026-12-08 11:44:33 | INFO     | gram_sdpo.modeling.modeling | Loaded adapter weights from runs/sdpo_think_jsd/checkpoints/step-00100
+2026-12-08 11:44:33 | INFO     | gram_sdpo.__main__ | Evaluating step-00100
+2026-12-08 12:46:04 | INFO     | gram_sdpo.modeling.modeling | Loading Qwen/Qwen3-1.7B on cuda as torch.bfloat16
+2026-12-08 12:46:11 | INFO     | gram_sdpo.modeling.modeling | Trainable parameters: 34865152 of 1755440128 (1.986%)
+2026-12-08 12:46:12 | INFO     | gram_sdpo.data.data | Loading dapo-math-17k from BytedTsinghua-SIA/DAPO-Math-17k
+2026-12-08 12:46:18 | INFO     | gram_sdpo.data.data | Loaded 17255 distinct problems from dapo-math-17k
+2026-12-08 12:46:18 | INFO     | gram_sdpo.__main__ | Using 32 saved probes from runs/probes_think.json
+2026-12-08 12:46:18 | INFO     | gram_sdpo.__main__ | Skipping step-00005: runs/sdpo_think_jsd/drift/step-00005.json already exists
+2026-12-08 12:46:18 | INFO     | gram_sdpo.__main__ | Skipping step-00010: runs/sdpo_think_jsd/drift/step-00010.json already exists
+2026-12-08 12:46:18 | INFO     | gram_sdpo.__main__ | Skipping step-00015: runs/sdpo_think_jsd/drift/step-00015.json already exists
+2026-12-08 12:46:18 | INFO     | gram_sdpo.__main__ | Skipping step-00020: runs/sdpo_think_jsd/drift/step-00020.json already exists
+2026-12-08 12:46:18 | INFO     | gram_sdpo.__main__ | Skipping step-00025: runs/sdpo_think_jsd/drift/step-00025.json already exists
+2026-12-08 12:46:18 | INFO     | gram_sdpo.__main__ | Skipping step-00030: runs/sdpo_think_jsd/drift/step-00030.json already exists
+2026-12-08 12:46:18 | INFO     | gram_sdpo.__main__ | Skipping step-00035: runs/sdpo_think_jsd/drift/step-00035.json already exists
+2026-12-08 12:46:18 | INFO     | gram_sdpo.__main__ | Skipping step-00040: runs/sdpo_think_jsd/drift/step-00040.json already exists
+2026-12-08 12:46:18 | INFO     | gram_sdpo.__main__ | Skipping step-00045: runs/sdpo_think_jsd/drift/step-00045.json already exists
+2026-12-08 12:46:18 | INFO     | gram_sdpo.__main__ | Skipping step-00050: runs/sdpo_think_jsd/drift/step-00050.json already exists
+2026-12-08 12:46:18 | INFO     | gram_sdpo.__main__ | Skipping step-00055: runs/sdpo_think_jsd/drift/step-00055.json already exists
+2026-12-08 12:46:18 | INFO     | gram_sdpo.__main__ | Skipping step-00060: runs/sdpo_think_jsd/drift/step-00060.json already exists
+2026-12-08 12:46:18 | INFO     | gram_sdpo.__main__ | Skipping step-00065: runs/sdpo_think_jsd/drift/step-00065.json already exists
+2026-12-08 12:46:18 | INFO     | gram_sdpo.__main__ | Skipping step-00070: runs/sdpo_think_jsd/drift/step-00070.json already exists
+2026-12-08 12:46:18 | INFO     | gram_sdpo.__main__ | Skipping step-00075: runs/sdpo_think_jsd/drift/step-00075.json already exists
+2026-12-08 12:46:18 | INFO     | gram_sdpo.__main__ | Skipping step-00080: runs/sdpo_think_jsd/drift/step-00080.json already exists
+2026-12-08 12:46:18 | INFO     | gram_sdpo.__main__ | Skipping step-00085: runs/sdpo_think_jsd/drift/step-00085.json already exists
+2026-12-08 12:46:18 | INFO     | gram_sdpo.__main__ | Skipping step-00090: runs/sdpo_think_jsd/drift/step-00090.json already exists
+2026-12-08 12:46:18 | INFO     | gram_sdpo.__main__ | Skipping step-00095: runs/sdpo_think_jsd/drift/step-00095.json already exists
+2026-12-08 12:46:18 | INFO     | gram_sdpo.__main__ | Skipping step-00100: runs/sdpo_think_jsd/drift/step-00100.json already exists
+2026-12-08 13:47:58 | INFO     | gram_sdpo.modeling.modeling | Loading Qwen/Qwen3-1.7B on cuda as torch.bfloat16
+2026-12-08 13:48:04 | INFO     | gram_sdpo.modeling.modeling | Trainable parameters: 34865152 of 1755440128 (1.986%)
+2026-12-08 13:48:05 | INFO     | gram_sdpo.data.data | Loading dapo-math-17k from BytedTsinghua-SIA/DAPO-Math-17k
+2026-12-08 13:48:11 | INFO     | gram_sdpo.data.data | Loaded 17255 distinct problems from dapo-math-17k
+2026-12-08 13:48:11 | INFO     | gram_sdpo.__main__ | Using 32 saved probes from runs/probes_think.json
+2026-12-08 13:48:11 | INFO     | gram_sdpo.__main__ | Skipping step-00005: runs/sdpo_think_jsd/drift/step-00005.json already exists
+2026-12-08 13:48:11 | INFO     | gram_sdpo.__main__ | Skipping step-00010: runs/sdpo_think_jsd/drift/step-00010.json already exists
+2026-12-08 13:48:11 | INFO     | gram_sdpo.__main__ | Skipping step-00015: runs/sdpo_think_jsd/drift/step-00015.json already exists
+2026-12-08 13:48:11 | INFO     | gram_sdpo.__main__ | Skipping step-00020: runs/sdpo_think_jsd/drift/step-00020.json already exists
+2026-12-08 13:48:11 | INFO     | gram_sdpo.__main__ | Skipping step-00025: runs/sdpo_think_jsd/drift/step-00025.json already exists
+2026-12-08 13:48:11 | INFO     | gram_sdpo.__main__ | Skipping step-00030: runs/sdpo_think_jsd/drift/step-00030.json already exists
+2026-12-08 13:48:11 | INFO     | gram_sdpo.__main__ | Skipping step-00035: runs/sdpo_think_jsd/drift/step-00035.json already exists
+2026-12-08 13:48:11 | INFO     | gram_sdpo.__main__ | Skipping step-00040: runs/sdpo_think_jsd/drift/step-00040.json already exists
+2026-12-08 13:48:11 | INFO     | gram_sdpo.__main__ | Skipping step-00045: runs/sdpo_think_jsd/drift/step-00045.json already exists
+2026-12-08 13:48:11 | INFO     | gram_sdpo.__main__ | Skipping step-00050: runs/sdpo_think_jsd/drift/step-00050.json already exists
+2026-12-08 13:48:11 | INFO     | gram_sdpo.__main__ | Skipping step-00055: runs/sdpo_think_jsd/drift/step-00055.json already exists
+2026-12-08 13:48:11 | INFO     | gram_sdpo.__main__ | Skipping step-00060: runs/sdpo_think_jsd/drift/step-00060.json already exists
+2026-12-08 13:48:11 | INFO     | gram_sdpo.__main__ | Skipping step-00065: runs/sdpo_think_jsd/drift/step-00065.json already exists
+2026-12-08 13:48:11 | INFO     | gram_sdpo.__main__ | Skipping step-00070: runs/sdpo_think_jsd/drift/step-00070.json already exists
+2026-12-08 13:48:11 | INFO     | gram_sdpo.__main__ | Skipping step-00075: runs/sdpo_think_jsd/drift/step-00075.json already exists
+2026-12-08 13:48:11 | INFO     | gram_sdpo.__main__ | Skipping step-00080: runs/sdpo_think_jsd/drift/step-00080.json already exists
+2026-12-08 13:48:11 | INFO     | gram_sdpo.__main__ | Skipping step-00085: runs/sdpo_think_jsd/drift/step-00085.json already exists
+2026-12-08 13:48:11 | INFO     | gram_sdpo.__main__ | Skipping step-00090: runs/sdpo_think_jsd/drift/step-00090.json already exists
+2026-12-08 13:48:11 | INFO     | gram_sdpo.__main__ | Skipping step-00095: runs/sdpo_think_jsd/drift/step-00095.json already exists
+2026-12-08 13:48:11 | INFO     | gram_sdpo.__main__ | Skipping step-00100: runs/sdpo_think_jsd/drift/step-00100.json already exists
+2026-12-08 13:56:23 | INFO     | gram_sdpo.__main__ | Saved 1600 samples to runs/sdpo_think_jsd/eval/step-00100/heldout.jsonl.gz
+2026-12-08 13:56:23 | INFO     | gram_sdpo.__main__ | heldout: Acc@k 0.407
+2026-12-08 14:49:52 | INFO     | gram_sdpo.modeling.modeling | Loading Qwen/Qwen3-1.7B on cuda as torch.bfloat16
+2026-12-08 14:49:59 | INFO     | gram_sdpo.modeling.modeling | Trainable parameters: 34865152 of 1755440128 (1.986%)
+2026-12-08 14:49:59 | INFO     | gram_sdpo.data.data | Loading dapo-math-17k from BytedTsinghua-SIA/DAPO-Math-17k
+2026-12-08 14:50:05 | INFO     | gram_sdpo.data.data | Loaded 17255 distinct problems from dapo-math-17k
+2026-12-08 14:50:06 | INFO     | gram_sdpo.__main__ | Using 32 saved probes from runs/probes_think.json
+2026-12-08 14:50:06 | INFO     | gram_sdpo.__main__ | Skipping step-00005: runs/sdpo_think_jsd/drift/step-00005.json already exists
+2026-12-08 14:50:06 | INFO     | gram_sdpo.__main__ | Skipping step-00010: runs/sdpo_think_jsd/drift/step-00010.json already exists
+2026-12-08 14:50:06 | INFO     | gram_sdpo.__main__ | Skipping step-00015: runs/sdpo_think_jsd/drift/step-00015.json already exists
+2026-12-08 14:50:06 | INFO     | gram_sdpo.__main__ | Skipping step-00020: runs/sdpo_think_jsd/drift/step-00020.json already exists
+2026-12-08 14:50:06 | INFO     | gram_sdpo.__main__ | Skipping step-00025: runs/sdpo_think_jsd/drift/step-00025.json already exists
+2026-12-08 14:50:06 | INFO     | gram_sdpo.__main__ | Skipping step-00030: runs/sdpo_think_jsd/drift/step-00030.json already exists
+2026-12-08 14:50:06 | INFO     | gram_sdpo.__main__ | Skipping step-00035: runs/sdpo_think_jsd/drift/step-00035.json already exists
+2026-12-08 14:50:06 | INFO     | gram_sdpo.__main__ | Skipping step-00040: runs/sdpo_think_jsd/drift/step-00040.json already exists
+2026-12-08 14:50:06 | INFO     | gram_sdpo.__main__ | Skipping step-00045: runs/sdpo_think_jsd/drift/step-00045.json already exists
+2026-12-08 14:50:06 | INFO     | gram_sdpo.__main__ | Skipping step-00050: runs/sdpo_think_jsd/drift/step-00050.json already exists
+2026-12-08 14:50:06 | INFO     | gram_sdpo.__main__ | Skipping step-00055: runs/sdpo_think_jsd/drift/step-00055.json already exists
+2026-12-08 14:50:06 | INFO     | gram_sdpo.__main__ | Skipping step-00060: runs/sdpo_think_jsd/drift/step-00060.json already exists
+2026-12-08 14:50:06 | INFO     | gram_sdpo.__main__ | Skipping step-00065: runs/sdpo_think_jsd/drift/step-00065.json already exists
+2026-12-08 14:50:06 | INFO     | gram_sdpo.__main__ | Skipping step-00070: runs/sdpo_think_jsd/drift/step-00070.json already exists
+2026-12-08 14:50:06 | INFO     | gram_sdpo.__main__ | Skipping step-00075: runs/sdpo_think_jsd/drift/step-00075.json already exists
+2026-12-08 14:50:06 | INFO     | gram_sdpo.__main__ | Skipping step-00080: runs/sdpo_think_jsd/drift/step-00080.json already exists
+2026-12-08 14:50:06 | INFO     | gram_sdpo.__main__ | Skipping step-00085: runs/sdpo_think_jsd/drift/step-00085.json already exists
+2026-12-08 14:50:06 | INFO     | gram_sdpo.__main__ | Skipping step-00090: runs/sdpo_think_jsd/drift/step-00090.json already exists
+2026-12-08 14:50:06 | INFO     | gram_sdpo.__main__ | Skipping step-00095: runs/sdpo_think_jsd/drift/step-00095.json already exists
+2026-12-08 14:50:06 | INFO     | gram_sdpo.__main__ | Skipping step-00100: runs/sdpo_think_jsd/drift/step-00100.json already exists
+2026-12-08 15:17:29 | INFO     | gram_sdpo.__main__ | Saved 480 samples to runs/sdpo_think_jsd/eval/step-00100/aime24.jsonl.gz
+2026-12-08 15:17:29 | INFO     | gram_sdpo.__main__ | aime24: Acc@k 0.156
+2026-12-08 15:50:02 | INFO     | gram_sdpo.__main__ | Saved 640 samples to runs/sdpo_think_jsd/eval/step-00100/amc23.jsonl.gz
+2026-12-08 15:50:02 | INFO     | gram_sdpo.__main__ | amc23: Acc@k 0.583
+2026-12-08 15:50:13 | INFO     | gram_sdpo.__main__ | Gram distance from the base model: 0.001748
+2026-12-08 15:50:20 | INFO     | gram_sdpo.__main__ | CKA with the base model at states 0, 14, 28: 1.0000, 0.9952, 0.9793
+2026-12-08 15:50:20 | INFO     | gram_sdpo.__main__ | Wrote runs/sdpo_think_jsd/eval/step-00100.json
+2026-12-08 15:51:47 | INFO     | gram_sdpo.modeling.modeling | Loading Qwen/Qwen3-1.7B on cuda as torch.bfloat16
+2026-12-08 15:51:54 | INFO     | gram_sdpo.modeling.modeling | Trainable parameters: 34865152 of 1755440128 (1.986%)
+2026-12-08 15:51:54 | INFO     | gram_sdpo.data.data | Loading dapo-math-17k from BytedTsinghua-SIA/DAPO-Math-17k
+2026-12-08 15:52:00 | INFO     | gram_sdpo.data.data | Loaded 17255 distinct problems from dapo-math-17k
+2026-12-08 15:52:00 | INFO     | gram_sdpo.__main__ | Using 32 saved probes from runs/probes_think.json
+2026-12-08 15:52:00 | INFO     | gram_sdpo.__main__ | Skipping step-00005: runs/sdpo_think_jsd/drift/step-00005.json already exists
+2026-12-08 15:52:00 | INFO     | gram_sdpo.__main__ | Skipping step-00010: runs/sdpo_think_jsd/drift/step-00010.json already exists
+2026-12-08 15:52:00 | INFO     | gram_sdpo.__main__ | Skipping step-00015: runs/sdpo_think_jsd/drift/step-00015.json already exists
+2026-12-08 15:52:00 | INFO     | gram_sdpo.__main__ | Skipping step-00020: runs/sdpo_think_jsd/drift/step-00020.json already exists
+2026-12-08 15:52:00 | INFO     | gram_sdpo.__main__ | Skipping step-00025: runs/sdpo_think_jsd/drift/step-00025.json already exists
+2026-12-08 15:52:00 | INFO     | gram_sdpo.__main__ | Skipping step-00030: runs/sdpo_think_jsd/drift/step-00030.json already exists
+2026-12-08 15:52:00 | INFO     | gram_sdpo.__main__ | Skipping step-00035: runs/sdpo_think_jsd/drift/step-00035.json already exists
+2026-12-08 15:52:00 | INFO     | gram_sdpo.__main__ | Skipping step-00040: runs/sdpo_think_jsd/drift/step-00040.json already exists
+2026-12-08 15:52:00 | INFO     | gram_sdpo.__main__ | Skipping step-00045: runs/sdpo_think_jsd/drift/step-00045.json already exists
+2026-12-08 15:52:00 | INFO     | gram_sdpo.__main__ | Skipping step-00050: runs/sdpo_think_jsd/drift/step-00050.json already exists
+2026-12-08 15:52:00 | INFO     | gram_sdpo.__main__ | Skipping step-00055: runs/sdpo_think_jsd/drift/step-00055.json already exists
+2026-12-08 15:52:00 | INFO     | gram_sdpo.__main__ | Skipping step-00060: runs/sdpo_think_jsd/drift/step-00060.json already exists
+2026-12-08 15:52:00 | INFO     | gram_sdpo.__main__ | Skipping step-00065: runs/sdpo_think_jsd/drift/step-00065.json already exists
+2026-12-08 15:52:00 | INFO     | gram_sdpo.__main__ | Skipping step-00070: runs/sdpo_think_jsd/drift/step-00070.json already exists
+2026-12-08 15:52:00 | INFO     | gram_sdpo.__main__ | Skipping step-00075: runs/sdpo_think_jsd/drift/step-00075.json already exists
+2026-12-08 15:52:00 | INFO     | gram_sdpo.__main__ | Skipping step-00080: runs/sdpo_think_jsd/drift/step-00080.json already exists
+2026-12-08 15:52:00 | INFO     | gram_sdpo.__main__ | Skipping step-00085: runs/sdpo_think_jsd/drift/step-00085.json already exists
+2026-12-08 15:52:00 | INFO     | gram_sdpo.__main__ | Skipping step-00090: runs/sdpo_think_jsd/drift/step-00090.json already exists
+2026-12-08 15:52:00 | INFO     | gram_sdpo.__main__ | Skipping step-00095: runs/sdpo_think_jsd/drift/step-00095.json already exists
+2026-12-08 15:52:00 | INFO     | gram_sdpo.__main__ | Skipping step-00100: runs/sdpo_think_jsd/drift/step-00100.json already exists
+2026-12-08 16:53:41 | INFO     | gram_sdpo.modeling.modeling | Loading Qwen/Qwen3-1.7B on cuda as torch.bfloat16
+2026-12-08 16:53:47 | INFO     | gram_sdpo.modeling.modeling | Trainable parameters: 34865152 of 1755440128 (1.986%)
+2026-12-08 16:53:48 | INFO     | gram_sdpo.data.data | Loading dapo-math-17k from BytedTsinghua-SIA/DAPO-Math-17k
+2026-12-08 16:53:54 | INFO     | gram_sdpo.data.data | Loaded 17255 distinct problems from dapo-math-17k
+2026-12-08 16:53:54 | INFO     | gram_sdpo.__main__ | Using 32 saved probes from runs/probes_think.json
+2026-12-08 16:53:54 | INFO     | gram_sdpo.__main__ | Skipping step-00005: runs/sdpo_think_jsd/drift/step-00005.json already exists
+2026-12-08 16:53:54 | INFO     | gram_sdpo.__main__ | Skipping step-00010: runs/sdpo_think_jsd/drift/step-00010.json already exists
+2026-12-08 16:53:54 | INFO     | gram_sdpo.__main__ | Skipping step-00015: runs/sdpo_think_jsd/drift/step-00015.json already exists
+2026-12-08 16:53:54 | INFO     | gram_sdpo.__main__ | Skipping step-00020: runs/sdpo_think_jsd/drift/step-00020.json already exists
+2026-12-08 16:53:54 | INFO     | gram_sdpo.__main__ | Skipping step-00025: runs/sdpo_think_jsd/drift/step-00025.json already exists
+2026-12-08 16:53:54 | INFO     | gram_sdpo.__main__ | Skipping step-00030: runs/sdpo_think_jsd/drift/step-00030.json already exists
+2026-12-08 16:53:54 | INFO     | gram_sdpo.__main__ | Skipping step-00035: runs/sdpo_think_jsd/drift/step-00035.json already exists
+2026-12-08 16:53:54 | INFO     | gram_sdpo.__main__ | Skipping step-00040: runs/sdpo_think_jsd/drift/step-00040.json already exists
+2026-12-08 16:53:54 | INFO     | gram_sdpo.__main__ | Skipping step-00045: runs/sdpo_think_jsd/drift/step-00045.json already exists
+2026-12-08 16:53:54 | INFO     | gram_sdpo.__main__ | Skipping step-00050: runs/sdpo_think_jsd/drift/step-00050.json already exists
+2026-12-08 16:53:54 | INFO     | gram_sdpo.__main__ | Skipping step-00055: runs/sdpo_think_jsd/drift/step-00055.json already exists
+2026-12-08 16:53:54 | INFO     | gram_sdpo.__main__ | Skipping step-00060: runs/sdpo_think_jsd/drift/step-00060.json already exists
+2026-12-08 16:53:54 | INFO     | gram_sdpo.__main__ | Skipping step-00065: runs/sdpo_think_jsd/drift/step-00065.json already exists
+2026-12-08 16:53:54 | INFO     | gram_sdpo.__main__ | Skipping step-00070: runs/sdpo_think_jsd/drift/step-00070.json already exists
+2026-12-08 16:53:54 | INFO     | gram_sdpo.__main__ | Skipping step-00075: runs/sdpo_think_jsd/drift/step-00075.json already exists
+2026-12-08 16:53:54 | INFO     | gram_sdpo.__main__ | Skipping step-00080: runs/sdpo_think_jsd/drift/step-00080.json already exists
+2026-12-08 16:53:54 | INFO     | gram_sdpo.__main__ | Skipping step-00085: runs/sdpo_think_jsd/drift/step-00085.json already exists
+2026-12-08 16:53:54 | INFO     | gram_sdpo.__main__ | Skipping step-00090: runs/sdpo_think_jsd/drift/step-00090.json already exists
+2026-12-08 16:53:54 | INFO     | gram_sdpo.__main__ | Skipping step-00095: runs/sdpo_think_jsd/drift/step-00095.json already exists
+2026-12-08 16:53:54 | INFO     | gram_sdpo.__main__ | Skipping step-00100: runs/sdpo_think_jsd/drift/step-00100.json already exists
+2026-12-08 17:55:02 | INFO     | gram_sdpo.modeling.modeling | Loading Qwen/Qwen3-1.7B on cuda as torch.bfloat16
+2026-12-08 17:55:09 | INFO     | gram_sdpo.modeling.modeling | Trainable parameters: 34865152 of 1755440128 (1.986%)
+2026-12-08 17:55:09 | INFO     | gram_sdpo.data.data | Loading dapo-math-17k from BytedTsinghua-SIA/DAPO-Math-17k
+2026-12-08 17:55:15 | INFO     | gram_sdpo.data.data | Loaded 17255 distinct problems from dapo-math-17k
+2026-12-08 17:55:15 | INFO     | gram_sdpo.__main__ | Using 32 saved probes from runs/probes_think.json
+2026-12-08 17:55:15 | INFO     | gram_sdpo.__main__ | Skipping step-00005: runs/sdpo_think_jsd/drift/step-00005.json already exists
+2026-12-08 17:55:15 | INFO     | gram_sdpo.__main__ | Skipping step-00010: runs/sdpo_think_jsd/drift/step-00010.json already exists
+2026-12-08 17:55:15 | INFO     | gram_sdpo.__main__ | Skipping step-00015: runs/sdpo_think_jsd/drift/step-00015.json already exists
+2026-12-08 17:55:15 | INFO     | gram_sdpo.__main__ | Skipping step-00020: runs/sdpo_think_jsd/drift/step-00020.json already exists
+2026-12-08 17:55:15 | INFO     | gram_sdpo.__main__ | Skipping step-00025: runs/sdpo_think_jsd/drift/step-00025.json already exists
+2026-12-08 17:55:15 | INFO     | gram_sdpo.__main__ | Skipping step-00030: runs/sdpo_think_jsd/drift/step-00030.json already exists
+2026-12-08 17:55:15 | INFO     | gram_sdpo.__main__ | Skipping step-00035: runs/sdpo_think_jsd/drift/step-00035.json already exists
+2026-12-08 17:55:15 | INFO     | gram_sdpo.__main__ | Skipping step-00040: runs/sdpo_think_jsd/drift/step-00040.json already exists
+2026-12-08 17:55:15 | INFO     | gram_sdpo.__main__ | Skipping step-00045: runs/sdpo_think_jsd/drift/step-00045.json already exists
+2026-12-08 17:55:15 | INFO     | gram_sdpo.__main__ | Skipping step-00050: runs/sdpo_think_jsd/drift/step-00050.json already exists
+2026-12-08 17:55:15 | INFO     | gram_sdpo.__main__ | Skipping step-00055: runs/sdpo_think_jsd/drift/step-00055.json already exists
+2026-12-08 17:55:15 | INFO     | gram_sdpo.__main__ | Skipping step-00060: runs/sdpo_think_jsd/drift/step-00060.json already exists
+2026-12-08 17:55:15 | INFO     | gram_sdpo.__main__ | Skipping step-00065: runs/sdpo_think_jsd/drift/step-00065.json already exists
+2026-12-08 17:55:15 | INFO     | gram_sdpo.__main__ | Skipping step-00070: runs/sdpo_think_jsd/drift/step-00070.json already exists
+2026-12-08 17:55:15 | INFO     | gram_sdpo.__main__ | Skipping step-00075: runs/sdpo_think_jsd/drift/step-00075.json already exists
+2026-12-08 17:55:15 | INFO     | gram_sdpo.__main__ | Skipping step-00080: runs/sdpo_think_jsd/drift/step-00080.json already exists
+2026-12-08 17:55:15 | INFO     | gram_sdpo.__main__ | Skipping step-00085: runs/sdpo_think_jsd/drift/step-00085.json already exists
+2026-12-08 17:55:15 | INFO     | gram_sdpo.__main__ | Skipping step-00090: runs/sdpo_think_jsd/drift/step-00090.json already exists
+2026-12-08 17:55:15 | INFO     | gram_sdpo.__main__ | Skipping step-00095: runs/sdpo_think_jsd/drift/step-00095.json already exists
+2026-12-08 17:55:15 | INFO     | gram_sdpo.__main__ | Skipping step-00100: runs/sdpo_think_jsd/drift/step-00100.json already exists
+2026-12-08 18:55:51 | INFO     | gram_sdpo.modeling.modeling | Loading Qwen/Qwen3-1.7B on cuda as torch.bfloat16
+2026-12-08 18:55:58 | INFO     | gram_sdpo.modeling.modeling | Trainable parameters: 34865152 of 1755440128 (1.986%)
+2026-12-08 18:55:58 | INFO     | gram_sdpo.data.data | Loading dapo-math-17k from BytedTsinghua-SIA/DAPO-Math-17k
+2026-12-08 18:56:04 | INFO     | gram_sdpo.data.data | Loaded 17255 distinct problems from dapo-math-17k
+2026-12-08 18:56:04 | INFO     | gram_sdpo.__main__ | Using 32 saved probes from runs/probes_think.json
+2026-12-08 18:56:04 | INFO     | gram_sdpo.__main__ | Skipping step-00005: runs/sdpo_think_jsd/drift/step-00005.json already exists
+2026-12-08 18:56:04 | INFO     | gram_sdpo.__main__ | Skipping step-00010: runs/sdpo_think_jsd/drift/step-00010.json already exists
+2026-12-08 18:56:04 | INFO     | gram_sdpo.__main__ | Skipping step-00015: runs/sdpo_think_jsd/drift/step-00015.json already exists
+2026-12-08 18:56:04 | INFO     | gram_sdpo.__main__ | Skipping step-00020: runs/sdpo_think_jsd/drift/step-00020.json already exists
+2026-12-08 18:56:04 | INFO     | gram_sdpo.__main__ | Skipping step-00025: runs/sdpo_think_jsd/drift/step-00025.json already exists
+2026-12-08 18:56:04 | INFO     | gram_sdpo.__main__ | Skipping step-00030: runs/sdpo_think_jsd/drift/step-00030.json already exists
+2026-12-08 18:56:04 | INFO     | gram_sdpo.__main__ | Skipping step-00035: runs/sdpo_think_jsd/drift/step-00035.json already exists
+2026-12-08 18:56:04 | INFO     | gram_sdpo.__main__ | Skipping step-00040: runs/sdpo_think_jsd/drift/step-00040.json already exists
+2026-12-08 18:56:04 | INFO     | gram_sdpo.__main__ | Skipping step-00045: runs/sdpo_think_jsd/drift/step-00045.json already exists
+2026-12-08 18:56:04 | INFO     | gram_sdpo.__main__ | Skipping step-00050: runs/sdpo_think_jsd/drift/step-00050.json already exists
+2026-12-08 18:56:04 | INFO     | gram_sdpo.__main__ | Skipping step-00055: runs/sdpo_think_jsd/drift/step-00055.json already exists
+2026-12-08 18:56:04 | INFO     | gram_sdpo.__main__ | Skipping step-00060: runs/sdpo_think_jsd/drift/step-00060.json already exists
+2026-12-08 18:56:04 | INFO     | gram_sdpo.__main__ | Skipping step-00065: runs/sdpo_think_jsd/drift/step-00065.json already exists
+2026-12-08 18:56:04 | INFO     | gram_sdpo.__main__ | Skipping step-00070: runs/sdpo_think_jsd/drift/step-00070.json already exists
+2026-12-08 18:56:04 | INFO     | gram_sdpo.__main__ | Skipping step-00075: runs/sdpo_think_jsd/drift/step-00075.json already exists
+2026-12-08 18:56:04 | INFO     | gram_sdpo.__main__ | Skipping step-00080: runs/sdpo_think_jsd/drift/step-00080.json already exists
+2026-12-08 18:56:04 | INFO     | gram_sdpo.__main__ | Skipping step-00085: runs/sdpo_think_jsd/drift/step-00085.json already exists
+2026-12-08 18:56:04 | INFO     | gram_sdpo.__main__ | Skipping step-00090: runs/sdpo_think_jsd/drift/step-00090.json already exists
+2026-12-08 18:56:04 | INFO     | gram_sdpo.__main__ | Skipping step-00095: runs/sdpo_think_jsd/drift/step-00095.json already exists
+2026-12-08 18:56:04 | INFO     | gram_sdpo.__main__ | Skipping step-00100: runs/sdpo_think_jsd/drift/step-00100.json already exists
+2026-12-08 19:56:42 | INFO     | gram_sdpo.modeling.modeling | Loading Qwen/Qwen3-1.7B on cuda as torch.bfloat16
+2026-12-08 19:56:49 | INFO     | gram_sdpo.modeling.modeling | Trainable parameters: 34865152 of 1755440128 (1.986%)
+2026-12-08 19:56:49 | INFO     | gram_sdpo.data.data | Loading dapo-math-17k from BytedTsinghua-SIA/DAPO-Math-17k
+2026-12-08 19:56:55 | INFO     | gram_sdpo.data.data | Loaded 17255 distinct problems from dapo-math-17k
+2026-12-08 19:56:55 | INFO     | gram_sdpo.__main__ | Using 32 saved probes from runs/probes_think.json
+2026-12-08 19:56:55 | INFO     | gram_sdpo.__main__ | Skipping step-00005: runs/sdpo_think_jsd/drift/step-00005.json already exists
+2026-12-08 19:56:55 | INFO     | gram_sdpo.__main__ | Skipping step-00010: runs/sdpo_think_jsd/drift/step-00010.json already exists
+2026-12-08 19:56:55 | INFO     | gram_sdpo.__main__ | Skipping step-00015: runs/sdpo_think_jsd/drift/step-00015.json already exists
+2026-12-08 19:56:55 | INFO     | gram_sdpo.__main__ | Skipping step-00020: runs/sdpo_think_jsd/drift/step-00020.json already exists
+2026-12-08 19:56:55 | INFO     | gram_sdpo.__main__ | Skipping step-00025: runs/sdpo_think_jsd/drift/step-00025.json already exists
+2026-12-08 19:56:55 | INFO     | gram_sdpo.__main__ | Skipping step-00030: runs/sdpo_think_jsd/drift/step-00030.json already exists
+2026-12-08 19:56:55 | INFO     | gram_sdpo.__main__ | Skipping step-00035: runs/sdpo_think_jsd/drift/step-00035.json already exists
+2026-12-08 19:56:55 | INFO     | gram_sdpo.__main__ | Skipping step-00040: runs/sdpo_think_jsd/drift/step-00040.json already exists
+2026-12-08 19:56:55 | INFO     | gram_sdpo.__main__ | Skipping step-00045: runs/sdpo_think_jsd/drift/step-00045.json already exists
+2026-12-08 19:56:55 | INFO     | gram_sdpo.__main__ | Skipping step-00050: runs/sdpo_think_jsd/drift/step-00050.json already exists
+2026-12-08 19:56:55 | INFO     | gram_sdpo.__main__ | Skipping step-00055: runs/sdpo_think_jsd/drift/step-00055.json already exists
+2026-12-08 19:56:55 | INFO     | gram_sdpo.__main__ | Skipping step-00060: runs/sdpo_think_jsd/drift/step-00060.json already exists
+2026-12-08 19:56:55 | INFO     | gram_sdpo.__main__ | Skipping step-00065: runs/sdpo_think_jsd/drift/step-00065.json already exists
+2026-12-08 19:56:55 | INFO     | gram_sdpo.__main__ | Skipping step-00070: runs/sdpo_think_jsd/drift/step-00070.json already exists
+2026-12-08 19:56:55 | INFO     | gram_sdpo.__main__ | Skipping step-00075: runs/sdpo_think_jsd/drift/step-00075.json already exists
+2026-12-08 19:56:55 | INFO     | gram_sdpo.__main__ | Skipping step-00080: runs/sdpo_think_jsd/drift/step-00080.json already exists
+2026-12-08 19:56:55 | INFO     | gram_sdpo.__main__ | Skipping step-00085: runs/sdpo_think_jsd/drift/step-00085.json already exists
+2026-12-08 19:56:55 | INFO     | gram_sdpo.__main__ | Skipping step-00090: runs/sdpo_think_jsd/drift/step-00090.json already exists
+2026-12-08 19:56:55 | INFO     | gram_sdpo.__main__ | Skipping step-00095: runs/sdpo_think_jsd/drift/step-00095.json already exists
+2026-12-08 19:56:55 | INFO     | gram_sdpo.__main__ | Skipping step-00100: runs/sdpo_think_jsd/drift/step-00100.json already exists
+2026-12-08 20:57:32 | INFO     | gram_sdpo.modeling.modeling | Loading Qwen/Qwen3-1.7B on cuda as torch.bfloat16
+2026-12-08 20:57:38 | INFO     | gram_sdpo.modeling.modeling | Trainable parameters: 34865152 of 1755440128 (1.986%)
+2026-12-08 20:57:38 | INFO     | gram_sdpo.data.data | Loading dapo-math-17k from BytedTsinghua-SIA/DAPO-Math-17k
+2026-12-08 20:57:45 | INFO     | gram_sdpo.data.data | Loaded 17255 distinct problems from dapo-math-17k
+2026-12-08 20:57:45 | INFO     | gram_sdpo.__main__ | Using 32 saved probes from runs/probes_think.json
+2026-12-08 20:57:45 | INFO     | gram_sdpo.__main__ | Skipping step-00005: runs/sdpo_think_jsd/drift/step-00005.json already exists
+2026-12-08 20:57:45 | INFO     | gram_sdpo.__main__ | Skipping step-00010: runs/sdpo_think_jsd/drift/step-00010.json already exists
+2026-12-08 20:57:45 | INFO     | gram_sdpo.__main__ | Skipping step-00015: runs/sdpo_think_jsd/drift/step-00015.json already exists
+2026-12-08 20:57:45 | INFO     | gram_sdpo.__main__ | Skipping step-00020: runs/sdpo_think_jsd/drift/step-00020.json already exists
+2026-12-08 20:57:45 | INFO     | gram_sdpo.__main__ | Skipping step-00025: runs/sdpo_think_jsd/drift/step-00025.json already exists
+2026-12-08 20:57:45 | INFO     | gram_sdpo.__main__ | Skipping step-00030: runs/sdpo_think_jsd/drift/step-00030.json already exists
+2026-12-08 20:57:45 | INFO     | gram_sdpo.__main__ | Skipping step-00035: runs/sdpo_think_jsd/drift/step-00035.json already exists
+2026-12-08 20:57:45 | INFO     | gram_sdpo.__main__ | Skipping step-00040: runs/sdpo_think_jsd/drift/step-00040.json already exists
+2026-12-08 20:57:45 | INFO     | gram_sdpo.__main__ | Skipping step-00045: runs/sdpo_think_jsd/drift/step-00045.json already exists
+2026-12-08 20:57:45 | INFO     | gram_sdpo.__main__ | Skipping step-00050: runs/sdpo_think_jsd/drift/step-00050.json already exists
+2026-12-08 20:57:45 | INFO     | gram_sdpo.__main__ | Skipping step-00055: runs/sdpo_think_jsd/drift/step-00055.json already exists
+2026-12-08 20:57:45 | INFO     | gram_sdpo.__main__ | Skipping step-00060: runs/sdpo_think_jsd/drift/step-00060.json already exists
+2026-12-08 20:57:45 | INFO     | gram_sdpo.__main__ | Skipping step-00065: runs/sdpo_think_jsd/drift/step-00065.json already exists
+2026-12-08 20:57:45 | INFO     | gram_sdpo.__main__ | Skipping step-00070: runs/sdpo_think_jsd/drift/step-00070.json already exists
+2026-12-08 20:57:45 | INFO     | gram_sdpo.__main__ | Skipping step-00075: runs/sdpo_think_jsd/drift/step-00075.json already exists
+2026-12-08 20:57:45 | INFO     | gram_sdpo.__main__ | Skipping step-00080: runs/sdpo_think_jsd/drift/step-00080.json already exists
+2026-12-08 20:57:45 | INFO     | gram_sdpo.__main__ | Skipping step-00085: runs/sdpo_think_jsd/drift/step-00085.json already exists
+2026-12-08 20:57:45 | INFO     | gram_sdpo.__main__ | Skipping step-00090: runs/sdpo_think_jsd/drift/step-00090.json already exists
+2026-12-08 20:57:45 | INFO     | gram_sdpo.__main__ | Skipping step-00095: runs/sdpo_think_jsd/drift/step-00095.json already exists
+2026-12-08 20:57:45 | INFO     | gram_sdpo.__main__ | Skipping step-00100: runs/sdpo_think_jsd/drift/step-00100.json already exists
+2026-12-08 21:58:21 | INFO     | gram_sdpo.modeling.modeling | Loading Qwen/Qwen3-1.7B on cuda as torch.bfloat16
+2026-12-08 21:58:28 | INFO     | gram_sdpo.modeling.modeling | Trainable parameters: 34865152 of 1755440128 (1.986%)
+2026-12-08 21:58:28 | INFO     | gram_sdpo.data.data | Loading dapo-math-17k from BytedTsinghua-SIA/DAPO-Math-17k
+2026-12-08 21:58:34 | INFO     | gram_sdpo.data.data | Loaded 17255 distinct problems from dapo-math-17k
+2026-12-08 21:58:35 | INFO     | gram_sdpo.__main__ | Using 32 saved probes from runs/probes_think.json
+2026-12-08 21:58:35 | INFO     | gram_sdpo.__main__ | Skipping step-00005: runs/sdpo_think_jsd/drift/step-00005.json already exists
+2026-12-08 21:58:35 | INFO     | gram_sdpo.__main__ | Skipping step-00010: runs/sdpo_think_jsd/drift/step-00010.json already exists
+2026-12-08 21:58:35 | INFO     | gram_sdpo.__main__ | Skipping step-00015: runs/sdpo_think_jsd/drift/step-00015.json already exists
+2026-12-08 21:58:35 | INFO     | gram_sdpo.__main__ | Skipping step-00020: runs/sdpo_think_jsd/drift/step-00020.json already exists
+2026-12-08 21:58:35 | INFO     | gram_sdpo.__main__ | Skipping step-00025: runs/sdpo_think_jsd/drift/step-00025.json already exists
+2026-12-08 21:58:35 | INFO     | gram_sdpo.__main__ | Skipping step-00030: runs/sdpo_think_jsd/drift/step-00030.json already exists
+2026-12-08 21:58:35 | INFO     | gram_sdpo.__main__ | Skipping step-00035: runs/sdpo_think_jsd/drift/step-00035.json already exists
+2026-12-08 21:58:35 | INFO     | gram_sdpo.__main__ | Skipping step-00040: runs/sdpo_think_jsd/drift/step-00040.json already exists
+2026-12-08 21:58:35 | INFO     | gram_sdpo.__main__ | Skipping step-00045: runs/sdpo_think_jsd/drift/step-00045.json already exists
+2026-12-08 21:58:35 | INFO     | gram_sdpo.__main__ | Skipping step-00050: runs/sdpo_think_jsd/drift/step-00050.json already exists
+2026-12-08 21:58:35 | INFO     | gram_sdpo.__main__ | Skipping step-00055: runs/sdpo_think_jsd/drift/step-00055.json already exists
+2026-12-08 21:58:35 | INFO     | gram_sdpo.__main__ | Skipping step-00060: runs/sdpo_think_jsd/drift/step-00060.json already exists
+2026-12-08 21:58:35 | INFO     | gram_sdpo.__main__ | Skipping step-00065: runs/sdpo_think_jsd/drift/step-00065.json already exists
+2026-12-08 21:58:35 | INFO     | gram_sdpo.__main__ | Skipping step-00070: runs/sdpo_think_jsd/drift/step-00070.json already exists
+2026-12-08 21:58:35 | INFO     | gram_sdpo.__main__ | Skipping step-00075: runs/sdpo_think_jsd/drift/step-00075.json already exists
+2026-12-08 21:58:35 | INFO     | gram_sdpo.__main__ | Skipping step-00080: runs/sdpo_think_jsd/drift/step-00080.json already exists
+2026-12-08 21:58:35 | INFO     | gram_sdpo.__main__ | Skipping step-00085: runs/sdpo_think_jsd/drift/step-00085.json already exists
+2026-12-08 21:58:35 | INFO     | gram_sdpo.__main__ | Skipping step-00090: runs/sdpo_think_jsd/drift/step-00090.json already exists
+2026-12-08 21:58:35 | INFO     | gram_sdpo.__main__ | Skipping step-00095: runs/sdpo_think_jsd/drift/step-00095.json already exists
+2026-12-08 21:58:35 | INFO     | gram_sdpo.__main__ | Skipping step-00100: runs/sdpo_think_jsd/drift/step-00100.json already exists
+2026-12-08 22:59:12 | INFO     | gram_sdpo.modeling.modeling | Loading Qwen/Qwen3-1.7B on cuda as torch.bfloat16
+2026-12-08 22:59:18 | INFO     | gram_sdpo.modeling.modeling | Trainable parameters: 34865152 of 1755440128 (1.986%)
+2026-12-08 22:59:18 | INFO     | gram_sdpo.data.data | Loading dapo-math-17k from BytedTsinghua-SIA/DAPO-Math-17k
+2026-12-08 22:59:24 | INFO     | gram_sdpo.data.data | Loaded 17255 distinct problems from dapo-math-17k
+2026-12-08 22:59:24 | INFO     | gram_sdpo.__main__ | Using 32 saved probes from runs/probes_think.json
+2026-12-08 22:59:24 | INFO     | gram_sdpo.__main__ | Skipping step-00005: runs/sdpo_think_jsd/drift/step-00005.json already exists
+2026-12-08 22:59:24 | INFO     | gram_sdpo.__main__ | Skipping step-00010: runs/sdpo_think_jsd/drift/step-00010.json already exists
+2026-12-08 22:59:24 | INFO     | gram_sdpo.__main__ | Skipping step-00015: runs/sdpo_think_jsd/drift/step-00015.json already exists
+2026-12-08 22:59:24 | INFO     | gram_sdpo.__main__ | Skipping step-00020: runs/sdpo_think_jsd/drift/step-00020.json already exists
+2026-12-08 22:59:24 | INFO     | gram_sdpo.__main__ | Skipping step-00025: runs/sdpo_think_jsd/drift/step-00025.json already exists
+2026-12-08 22:59:24 | INFO     | gram_sdpo.__main__ | Skipping step-00030: runs/sdpo_think_jsd/drift/step-00030.json already exists
+2026-12-08 22:59:24 | INFO     | gram_sdpo.__main__ | Skipping step-00035: runs/sdpo_think_jsd/drift/step-00035.json already exists
+2026-12-08 22:59:24 | INFO     | gram_sdpo.__main__ | Skipping step-00040: runs/sdpo_think_jsd/drift/step-00040.json already exists
+2026-12-08 22:59:24 | INFO     | gram_sdpo.__main__ | Skipping step-00045: runs/sdpo_think_jsd/drift/step-00045.json already exists
+2026-12-08 22:59:24 | INFO     | gram_sdpo.__main__ | Skipping step-00050: runs/sdpo_think_jsd/drift/step-00050.json already exists
+2026-12-08 22:59:24 | INFO     | gram_sdpo.__main__ | Skipping step-00055: runs/sdpo_think_jsd/drift/step-00055.json already exists
+2026-12-08 22:59:24 | INFO     | gram_sdpo.__main__ | Skipping step-00060: runs/sdpo_think_jsd/drift/step-00060.json already exists
+2026-12-08 22:59:24 | INFO     | gram_sdpo.__main__ | Skipping step-00065: runs/sdpo_think_jsd/drift/step-00065.json already exists
+2026-12-08 22:59:24 | INFO     | gram_sdpo.__main__ | Skipping step-00070: runs/sdpo_think_jsd/drift/step-00070.json already exists
+2026-12-08 22:59:24 | INFO     | gram_sdpo.__main__ | Skipping step-00075: runs/sdpo_think_jsd/drift/step-00075.json already exists
+2026-12-08 22:59:24 | INFO     | gram_sdpo.__main__ | Skipping step-00080: runs/sdpo_think_jsd/drift/step-00080.json already exists
+2026-12-08 22:59:24 | INFO     | gram_sdpo.__main__ | Skipping step-00085: runs/sdpo_think_jsd/drift/step-00085.json already exists
+2026-12-08 22:59:24 | INFO     | gram_sdpo.__main__ | Skipping step-00090: runs/sdpo_think_jsd/drift/step-00090.json already exists
+2026-12-08 22:59:24 | INFO     | gram_sdpo.__main__ | Skipping step-00095: runs/sdpo_think_jsd/drift/step-00095.json already exists
+2026-12-08 22:59:24 | INFO     | gram_sdpo.__main__ | Skipping step-00100: runs/sdpo_think_jsd/drift/step-00100.json already exists
+2026-12-09 00:00:33 | INFO     | gram_sdpo.modeling.modeling | Loading Qwen/Qwen3-1.7B on cuda as torch.bfloat16
+2026-12-09 00:00:40 | INFO     | gram_sdpo.modeling.modeling | Trainable parameters: 34865152 of 1755440128 (1.986%)
+2026-12-09 00:00:40 | INFO     | gram_sdpo.data.data | Loading dapo-math-17k from BytedTsinghua-SIA/DAPO-Math-17k
+2026-12-09 00:00:46 | INFO     | gram_sdpo.data.data | Loaded 17255 distinct problems from dapo-math-17k
+2026-12-09 00:00:46 | INFO     | gram_sdpo.__main__ | Using 32 saved probes from runs/probes_think.json
+2026-12-09 00:00:46 | INFO     | gram_sdpo.__main__ | Skipping step-00005: runs/sdpo_think_jsd/drift/step-00005.json already exists
+2026-12-09 00:00:46 | INFO     | gram_sdpo.__main__ | Skipping step-00010: runs/sdpo_think_jsd/drift/step-00010.json already exists
+2026-12-09 00:00:46 | INFO     | gram_sdpo.__main__ | Skipping step-00015: runs/sdpo_think_jsd/drift/step-00015.json already exists
+2026-12-09 00:00:46 | INFO     | gram_sdpo.__main__ | Skipping step-00020: runs/sdpo_think_jsd/drift/step-00020.json already exists
+2026-12-09 00:00:46 | INFO     | gram_sdpo.__main__ | Skipping step-00025: runs/sdpo_think_jsd/drift/step-00025.json already exists
+2026-12-09 00:00:46 | INFO     | gram_sdpo.__main__ | Skipping step-00030: runs/sdpo_think_jsd/drift/step-00030.json already exists
+2026-12-09 00:00:46 | INFO     | gram_sdpo.__main__ | Skipping step-00035: runs/sdpo_think_jsd/drift/step-00035.json already exists
+2026-12-09 00:00:46 | INFO     | gram_sdpo.__main__ | Skipping step-00040: runs/sdpo_think_jsd/drift/step-00040.json already exists
+2026-12-09 00:00:46 | INFO     | gram_sdpo.__main__ | Skipping step-00045: runs/sdpo_think_jsd/drift/step-00045.json already exists
+2026-12-09 00:00:46 | INFO     | gram_sdpo.__main__ | Skipping step-00050: runs/sdpo_think_jsd/drift/step-00050.json already exists
+2026-12-09 00:00:46 | INFO     | gram_sdpo.__main__ | Skipping step-00055: runs/sdpo_think_jsd/drift/step-00055.json already exists
+2026-12-09 00:00:46 | INFO     | gram_sdpo.__main__ | Skipping step-00060: runs/sdpo_think_jsd/drift/step-00060.json already exists
+2026-12-09 00:00:46 | INFO     | gram_sdpo.__main__ | Skipping step-00065: runs/sdpo_think_jsd/drift/step-00065.json already exists
+2026-12-09 00:00:46 | INFO     | gram_sdpo.__main__ | Skipping step-00070: runs/sdpo_think_jsd/drift/step-00070.json already exists
+2026-12-09 00:00:46 | INFO     | gram_sdpo.__main__ | Skipping step-00075: runs/sdpo_think_jsd/drift/step-00075.json already exists
+2026-12-09 00:00:46 | INFO     | gram_sdpo.__main__ | Skipping step-00080: runs/sdpo_think_jsd/drift/step-00080.json already exists
+2026-12-09 00:00:46 | INFO     | gram_sdpo.__main__ | Skipping step-00085: runs/sdpo_think_jsd/drift/step-00085.json already exists
+2026-12-09 00:00:46 | INFO     | gram_sdpo.__main__ | Skipping step-00090: runs/sdpo_think_jsd/drift/step-00090.json already exists
+2026-12-09 00:00:46 | INFO     | gram_sdpo.__main__ | Skipping step-00095: runs/sdpo_think_jsd/drift/step-00095.json already exists
+2026-12-09 00:00:46 | INFO     | gram_sdpo.__main__ | Skipping step-00100: runs/sdpo_think_jsd/drift/step-00100.json already exists
+2026-12-09 01:01:23 | INFO     | gram_sdpo.modeling.modeling | Loading Qwen/Qwen3-1.7B on cuda as torch.bfloat16
+2026-12-09 01:01:29 | INFO     | gram_sdpo.modeling.modeling | Trainable parameters: 34865152 of 1755440128 (1.986%)
+2026-12-09 01:01:29 | INFO     | gram_sdpo.data.data | Loading dapo-math-17k from BytedTsinghua-SIA/DAPO-Math-17k
+2026-12-09 01:01:36 | INFO     | gram_sdpo.data.data | Loaded 17255 distinct problems from dapo-math-17k
+2026-12-09 01:01:36 | INFO     | gram_sdpo.__main__ | Using 32 saved probes from runs/probes_think.json
+2026-12-09 01:01:36 | INFO     | gram_sdpo.__main__ | Skipping step-00005: runs/sdpo_think_jsd/drift/step-00005.json already exists
+2026-12-09 01:01:36 | INFO     | gram_sdpo.__main__ | Skipping step-00010: runs/sdpo_think_jsd/drift/step-00010.json already exists
+2026-12-09 01:01:36 | INFO     | gram_sdpo.__main__ | Skipping step-00015: runs/sdpo_think_jsd/drift/step-00015.json already exists
+2026-12-09 01:01:36 | INFO     | gram_sdpo.__main__ | Skipping step-00020: runs/sdpo_think_jsd/drift/step-00020.json already exists
+2026-12-09 01:01:36 | INFO     | gram_sdpo.__main__ | Skipping step-00025: runs/sdpo_think_jsd/drift/step-00025.json already exists
+2026-12-09 01:01:36 | INFO     | gram_sdpo.__main__ | Skipping step-00030: runs/sdpo_think_jsd/drift/step-00030.json already exists
+2026-12-09 01:01:36 | INFO     | gram_sdpo.__main__ | Skipping step-00035: runs/sdpo_think_jsd/drift/step-00035.json already exists
+2026-12-09 01:01:36 | INFO     | gram_sdpo.__main__ | Skipping step-00040: runs/sdpo_think_jsd/drift/step-00040.json already exists
+2026-12-09 01:01:36 | INFO     | gram_sdpo.__main__ | Skipping step-00045: runs/sdpo_think_jsd/drift/step-00045.json already exists
+2026-12-09 01:01:36 | INFO     | gram_sdpo.__main__ | Skipping step-00050: runs/sdpo_think_jsd/drift/step-00050.json already exists
+2026-12-09 01:01:36 | INFO     | gram_sdpo.__main__ | Skipping step-00055: runs/sdpo_think_jsd/drift/step-00055.json already exists
+2026-12-09 01:01:36 | INFO     | gram_sdpo.__main__ | Skipping step-00060: runs/sdpo_think_jsd/drift/step-00060.json already exists
+2026-12-09 01:01:36 | INFO     | gram_sdpo.__main__ | Skipping step-00065: runs/sdpo_think_jsd/drift/step-00065.json already exists
+2026-12-09 01:01:36 | INFO     | gram_sdpo.__main__ | Skipping step-00070: runs/sdpo_think_jsd/drift/step-00070.json already exists
+2026-12-09 01:01:36 | INFO     | gram_sdpo.__main__ | Skipping step-00075: runs/sdpo_think_jsd/drift/step-00075.json already exists
+2026-12-09 01:01:36 | INFO     | gram_sdpo.__main__ | Skipping step-00080: runs/sdpo_think_jsd/drift/step-00080.json already exists
+2026-12-09 01:01:36 | INFO     | gram_sdpo.__main__ | Skipping step-00085: runs/sdpo_think_jsd/drift/step-00085.json already exists
+2026-12-09 01:01:36 | INFO     | gram_sdpo.__main__ | Skipping step-00090: runs/sdpo_think_jsd/drift/step-00090.json already exists
+2026-12-09 01:01:36 | INFO     | gram_sdpo.__main__ | Skipping step-00095: runs/sdpo_think_jsd/drift/step-00095.json already exists
+2026-12-09 01:01:36 | INFO     | gram_sdpo.__main__ | Skipping step-00100: runs/sdpo_think_jsd/drift/step-00100.json already exists
