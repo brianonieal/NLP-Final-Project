@@ -72,7 +72,16 @@ Nothing was pushed to Rajiv's branch, and no PR was opened or merged.
   ```python
   sampler = None if args.drift_only else make_sampler(config)
   ...
-  results = evaluate_checkpoint(model, tokenizer, config, benchmarks, probes, sampler=sampler, samples_dir=out_dir / name, resume=not args.force)
+  results = evaluate_checkpoint(
+      model,
+      tokenizer,
+      config,
+      benchmarks,
+      probes,
+      sampler=sampler,
+      samples_dir=out_dir / name,
+      resume=not args.force,
+  )
   ```
   After the merge, `out_dir` is `drift/` for drift-only, but no samples are written there.
 - **vLLM context length.** At evaluation it is 32768 + 2048 = 34816 (`default_max_model_len`). That is under Qwen3-1.7B's 40960 positions, but it has not been tried on a GPU.
