@@ -1,5 +1,7 @@
 <!-- GenAI disclosure: Claude (Anthropic) generated this file as part of the
-     initial repo skeleton. Sections marked TODO are not written yet. -->
+     initial repo skeleton. On December 12, 2026, Claude wrote the Aim and Status
+     sections and the architecture diagram at Rajiv Khandpur's request, from the
+     proposal and the files in results/. Rajiv Khandpur reviewed the changes. -->
 
 # NLP Final Project: Gram Loss for Self-Distillation
 
@@ -18,13 +20,93 @@ This package tests whether adding a Gram loss regularizer to self-distillation
 reduces the drop in out-of-distribution reasoning that self-distillation can
 cause in a reasoning LLM. Experiments use Qwen3-1.7B.
 
-TODO (team): expand with the research question, the papers this builds on,
-the datasets, and the evaluation.
+Self-Distillation Policy Optimization (SDPO; Hübotter et al., 2026) trains a
+model on a token-level signal it produces for itself: the same model, shown a
+correct solution, acts as its own teacher. On math, Kim et al. (2026) found that
+SDPO can shorten responses, cut uncertainty words such as "wait" and "hmm", and
+lower accuracy on out-of-distribution problems.
+
+DINOv3 (Siméoni et al., 2025) uses Gram anchoring to keep image patch features
+consistent during long training. We apply the same idea to an LLM's token
+representations. During SDPO, a Gram loss keeps the pairwise similarities between
+the student's hidden states close to those of the base model. The research
+question is whether this reduces the out-of-distribution drop while keeping most
+of SDPO's in-domain gain.
+
+We compare four settings, training LoRA adapters on Qwen3-1.7B:
+
+- the untrained base model
+- SDPO alone
+- SDPO plus a KL penalty toward the base model's outputs (the baseline regularizer)
+- SDPO plus Gram anchoring, at several weights
+
+Data and evaluation:
+
+- **Training:** DAPO-Math-17k (Yu et al., 2025). Evaluation uses 100 of its
+  held-out problems as the in-domain test.
+- **Out-of-distribution tests:** AIME24 (30 problems) and AMC23 (40 problems),
+  the benchmarks on which Kim et al. measured the drop.
+- **Metrics:** Acc@16 (accuracy averaged over 16 samples per problem), response
+  length, uncertainty words per response, Gram distance from the base model, and
+  per-layer drift (Gram distance and CKA at every hidden state).
 
 ## Status
 
-The experiment code is written and tested on CPU with small models. It has
-not been run on a GPU with Qwen3-1.7B yet, and there are no results yet.
+The code is complete and tested: `pytest` runs 151 tests on CPU with small
+models. Experiments 1 and 2 of the proposal have run on rented GPUs.
+
+The proposal runs Experiments 3 and 4 with the best Gram weight from
+Experiment 2. Experiment 2 did not produce one: no Gram weight gave a clear,
+repeatable accuracy gain over plain SDPO (see the results below). We
+therefore did not run Experiment 3 (anchoring to the self-teacher instead of the
+base model). The code supports it with `loss.gram_target=teacher`.
+
+In place of Experiment 4's training runs, which would anchor different layers
+and compare accuracy, we measured drift at every layer. The thinking-on
+runs record Gram distance and CKA against the base model at every hidden state,
+every 5 training steps (`results/thinking_on_rerun/drift_by_layer.csv`). At step
+100:
+
+- In plain SDPO, drift is largest at the final hidden state (Gram distance
+  0.0017), about five times the largest value at any earlier layer.
+- Anchoring only the final hidden state (Gram weight 100) also kept every earlier
+  layer close to the base model: Gram distance stayed below 0.00004 at all of
+  them.
+
+This suggests that anchoring a middle layer as well would add little constraint.
+We did not test that with training runs. The code supports them with
+`loss.gram_layers` (for example `bash scripts/run_plan.sh sdpo_gram 1.0 14`).
+
+| Results | Folder | What ran |
+| --- | --- | --- |
+| Thinking off | `results/` | 10 training runs: SDPO, the KL penalty and Gram anchoring (weights 1.0 and 0.1), seeds 0 and 1 with the KL form of the SDPO loss, and seed 0 with the JS form. Three tests of the base model. 4,096-token limit. |
+| Thinking on | `results/thinking_on_rerun/` | SDPO, the KL penalty (0.1), and Gram anchoring (weight 100). Seed 0, JS form of the SDPO loss, 16,384-token training and 32,768-token evaluation limits. Drift measured every 5 training steps. Scored with the rule from PR #16. |
+
+Headline results, Acc@16 after 100 training steps:
+
+| Run | In-domain | AIME24 | AMC23 | Gram distance |
+| --- | --- | --- | --- | --- |
+| **Thinking on** (seed 0, JS) | | | | |
+| Base model | 67.1% | 46.0% | 83.0% | 0 |
+| SDPO | 40.7% | 15.6% | 58.3% | 0.0017 |
+| SDPO + KL penalty (0.1) | 54.5% | 26.3% | 71.1% | 0.0014 |
+| SDPO + Gram anchoring (100) | 43.4% | 21.0% | 56.7% | 0.00004 |
+| **Thinking off** (mean of seeds, KL form) | | | | |
+| Base model (3 tests) | 31.2% | 12.3% | 45.5% | 0 |
+| SDPO (2 seeds) | 22.8% | 7.0% | 40.0% | 0.0046 |
+| SDPO + KL penalty (0.1, 2 seeds) | 24.5% | 7.0% | 40.4% | 0.0040 |
+| SDPO + Gram anchoring (1.0, 2 seeds) | 22.8% | 5.3% | 40.6% | 0.0011 |
+
+- SDPO lowered accuracy on all three test sets, including the in-domain one, with
+  thinking on and off. Responses got shorter and used fewer uncertainty words.
+- Gram anchoring cut Gram distance sharply in every setting. With thinking off,
+  it did not bring accuracy back beyond the spread between seeds.
+- With thinking on, Gram anchoring scored above SDPO on AIME24 and in-domain and
+  below it on AMC23. The KL penalty kept the most accuracy of the trained runs on
+  all three test sets. Each thinking-on setting has one seed.
+
+The README in each results folder lists every run, the full metrics, and the
+caveats.
 
 ## Setup
 
@@ -183,8 +265,10 @@ Paths are under `src/gram_sdpo/`. Each subpackage has a `CLAUDE.md`.
 | `analysis/timing.py` | Projects run time from a one-step timing run |
 | `utils/logging_utils.py` | Logging setup shared by every module |
 
-TODO (team): diagram showing how the pieces of the package connect
-(draw.io or similar), saved to `docs/architecture.png` and embedded here.
+![How the pieces of the gram_sdpo package connect](docs/architecture.png)
+
+The editable source is `docs/architecture.drawio`. Open it at
+[app.diagrams.net](https://app.diagrams.net).
 
 ## Data
 
@@ -197,8 +281,8 @@ the Hugging Face Hub the first time it is needed:
 | `aime24` | `BytedTsinghua-SIA/AIME-2024` | Out-of-distribution test |
 | `amc23` | `zwhe99/amc23` | Out-of-distribution test |
 
-TODO (team): confirm these are the same AIME24 and AMC23 files Kim et al.
-(2026) used. Their paper does not name the source.
+Kim et al. (2026) do not name the source of their AIME24 and AMC23 files, so
+these Hub copies may differ from theirs.
 
 ## Development
 
